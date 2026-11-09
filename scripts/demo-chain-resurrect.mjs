@@ -37,7 +37,11 @@
 import { existsSync, readFileSync, writeFileSync, mkdirSync, statSync } from "fs";
 import http from "node:http";
 
-const BASE = "http://localhost:3000";
+// t875: 127.0.0.1, never localhost — localhost resolves ::1 first on this
+// box while the standalone server listens on 127.0.0.1 only; the wrong
+// family's SYN dies and every api() call ECONNREFUSEDs (the t897 lesson,
+// re-learned after the box ate its uncommitted incarnation).
+const BASE = "http://127.0.0.1:3000";
 const EMPIAR_DIR = "/home/z/empiar-10017/micrographs";
 const N_MIC = 24;
 const BOX = 512;
