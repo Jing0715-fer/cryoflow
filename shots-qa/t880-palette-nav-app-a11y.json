@@ -1,0 +1,195 @@
+{
+  "walk": "t880-palette-nav-app-a11y",
+  "date": "2026-11-10T03:04:01.229Z",
+  "plan": {
+    "jobs": 19,
+    "idle": 0,
+    "project": "β-Galactosidase Tutorial (demo)",
+    "workspaces": [
+      "Main"
+    ],
+    "catalogTypes": 40,
+    "catalogPresets": 17,
+    "catalogCharts": [
+      "fsc",
+      "guinier",
+      "resolution",
+      "ctf",
+      "motion",
+      "topaz",
+      "angdist"
+    ]
+  },
+  "skips": [
+    "W2b the clear's click is an honest skip (a state mutation with no throwaway world on a non-build day — the t874 adoption-world item)",
+    "W7b Re-detect's fire is an honest skip (a live probe belongs to the live-fire instruments; the index face is this room's face)",
+    "D6 the adoption verbs are filmed, not fired (no throwaway world on a non-build day — the t874 standing item): Create standard SPA pipeline · Create SPA pipeline with presets… · Tidy layout · Spotlight noted jobs · Export canvas PNG · Export workflow JSON · Export pipeline shell script · Import workflow JSON · Open CryoFlow on GitHub (external tab) · Manage remote clusters (event door) · the Run rows (0 idle — absent) · the recent-clear (W2b)"
+  ],
+  "checks": [
+    {
+      "name": "S0 the plan from the API + the source's own catalogs: 19 jobs (idle 0 → Run's honest-absent arm), 1 canonical project, 1 workspace; the catalogs re-parsed from src: 40 job types, 17 presets, 7 chart targets",
+      "ok": true,
+      "detail": "jobs 19 · idle 0 · types 40 · presets 17 · charts 7"
+    },
+    {
+      "name": "S1 the seven headings verbatim + THE RUN GROUP'S HONEST-ABSENT ARM (0 idle jobs in the API → the group must not exist — planned absence, not a miss) + the walked siblings still in the room",
+      "ok": true,
+      "detail": "run absent true · siblings 2/2"
+    },
+    {
+      "name": "S2 the membership by name: Jobs rows == the API's 19 names (set equality), Add job type == the catalog's 40, Add with preset == the catalog's 17, Projects/Workspaces speak their one-row worlds",
+      "ok": true,
+      "detail": "jobs 19/19 · types 40/40 · presets 17/17 · proj \"β-Galactosidase Tutorial (demo)\" · ws 1"
+    },
+    {
+      "name": "S3 the conditional pair's cold-open arm: NO 'Export chart data' / 'Copy chart data' group at open (no inspector, no selection — the source's own law: no target, no group, a promise the palette must not make)",
+      "ok": true,
+      "detail": "found none"
+    },
+    {
+      "name": "W1 zero unnamed mouths across the seven groups (every button speaks an aria-label or text; every row's text carries its name)",
+      "ok": true,
+      "detail": "groups 7 · btns 0 · unnamed 0 · emptyRows 0"
+    },
+    {
+      "name": "W2 the recent-clear's honest arm at a trail of 6 row(s): named (\"Clear recent jobs\"), titled, hosted in the HEADING not a row (the t670 law); NOT fired either way (the trail is the feature; the clear belongs to its own walk)",
+      "ok": true,
+      "detail": "trail 6 · present true · aria \"Clear recent jobs\" · inHeading true"
+    },
+    {
+      "name": "W2b the clear's click is an honest skip (a state mutation with no throwaway world on a non-build day — the t874 adoption-world item)",
+      "ok": true,
+      "detail": "filmed: named + titled + heading-hosted; the t684 group's own instrument owns the click",
+      "skipped": true
+    },
+    {
+      "name": "W3 the preview-hint dialect: Jobs rows 'jump to this job…', Add type 'place one job of this type…', presets 'place this type with the X preset's parameters applied', the (active) project/workspace rows 'already active — Enter just closes the palette'",
+      "ok": true,
+      "detail": "jobs true · types true · presets true · proj true · ws true"
+    },
+    {
+      "name": "W4 the pours law on the type rows (t752's direct ask): every one of the 40 rows wears its dots (size-1.5 whisper) AND its sr-only ear, and the ear's list length == the dot count (one family discipline)",
+      "ok": true,
+      "detail": "rows 40/40 · ear==dots true"
+    },
+    {
+      "name": "W5 the pours law on the preset rows (t753's gated ask): all 17 rows speak testid cmd-preset-pours-<type>-<preset> with dots + ears (every preset's type is a known catalog member at this source — the SILENT unknown-type arm has no stage here, the source comment's own law)",
+      "ok": true,
+      "detail": "rows 17/17 · gated ears true"
+    },
+    {
+      "name": "W6 the Canvas & app inventory: 19 rows, every adoption verb present by its data-preview-label, the view-aware dashboard row reads \"Open project dashboard\", the shortcuts filmed (Reset 0 · Find ⌘/Ctrl F · Spotlight N · Shortcuts ?)",
+      "ok": true,
+      "detail": "rows 19 · shortcuts ok true"
+    },
+    {
+      "name": "W7 the Engine row speaks its teaching subtitle ('re-run the probe after installing or moving RELION — no restart needed') and the hint names the no-restart promise — the t243 keyboard door's index face; NOT fired (the probe's live fire is t536/t540's instruments; the world's engine state stays as found)",
+      "ok": true,
+      "detail": "hint \"re-run the environment probe — no restart needed\""
+    },
+    {
+      "name": "W7b Re-detect's fire is an honest skip (a live probe belongs to the live-fire instruments; the index face is this room's face)",
+      "ok": true,
+      "detail": "t536/t540 own the live fire",
+      "skipped": true
+    },
+    {
+      "name": "D1 the Jobs arrival: the palette closed, the inspector on \"Auto-pick (tutorial)\" — and THE TRAIL LAW filmed live: the jumped job lands at the TOP of Recent jobs (t684's read-time join; trail 6 → ?)",
+      "ok": true,
+      "detail": "dlg 1 · title \"Auto-pick (tutorial) — job inspectorAuto-pick (tutorial)comp\""
+    },
+    {
+      "name": "D2 the conditional pair's inspector arm: \"Export chart data · Auto-pick (tutorial)\" + \"Copy chart data · Auto-pick (tutorial)\" present over the open inspector (the target the user is ALREADY looking at), 7+7 rows, the right-aligned dialects verbatim (csv · cryoflow-<slug> / tsv · clipboard)",
+      "ok": true,
+      "detail": "export 7/7 · copy 7/7 · dialects true"
+    },
+    {
+      "name": "D2b the palette stacks OVER the inspector (two dialogs at once — the walk's own reach; the one-layer peel lifts only the top)",
+      "ok": true,
+      "detail": "palette open true · dialogs 2"
+    },
+    {
+      "name": "D2c the one-layer peel over the inspector: one Escape lifts the palette, the inspector beneath survives",
+      "ok": true,
+      "detail": "dlgs 1 · title \"Auto-pick (tutorial) — job inspectorAuto-pick (tutorial)comp\""
+    },
+    {
+      "name": "D2d THE TRAIL LAW: Recent jobs grew 6 → 6 (cap 6) and its head is \"Auto-pick (tutorial)\" — the jump spoke to the trail without any extra ceremony (t684's convergence point)",
+      "ok": true,
+      "detail": "first \"Auto-pick (tutorial)\" · n 6"
+    },
+    {
+      "name": "D3 the Projects honest no-op: the (active) row \"β-Galactosidase Tutorial (demo)\" fired — the palette just closes (honest, not an error; the header switcher's own guard), the world unmoved",
+      "ok": true,
+      "detail": "closed true"
+    },
+    {
+      "name": "D4 the Workspaces honest no-op: the (active) workspace row fired — the palette just closes quietly (already there — the door says so in its hint, the deed matches the word)",
+      "ok": true,
+      "detail": "closed true"
+    },
+    {
+      "name": "D5a the Find arrival: the palette gone, the find bar's own face on the canvas — the keyboard's search reaches the lens",
+      "ok": true,
+      "detail": "paletteGone true · bar DIV|"
+    },
+    {
+      "name": "D5b the Keyboard shortcuts arrival: a dialog opens speaking shortcuts; Escape closes it",
+      "ok": true,
+      "detail": "dialogs 1"
+    },
+    {
+      "name": "D5c the Help arrival: the manual's dialog opens speaking its title ('How to use CryoFlow'); Escape closes it",
+      "ok": true,
+      "detail": "dialogs 1 · guide true"
+    },
+    {
+      "name": "D5d the Session QC report arrival: the report dialog opens speaking its title; Escape closes it",
+      "ok": true,
+      "detail": "dialogs 1 · report true"
+    },
+    {
+      "name": "D5e the System diagnostics arrival: the vitals panel opens speaking its title; Escape closes it",
+      "ok": true,
+      "detail": "dialogs 1 · vitals true"
+    },
+    {
+      "name": "D5f the theme toggle ×2: the appearance flipped once and flipped BACK (the walk restores what it touches — the world's theme as found)",
+      "ok": true,
+      "detail": "dark false → true → false"
+    },
+    {
+      "name": "D5g the dashboard round-trip: 'Open project dashboard' lands on the dashboard (the canvas viewport unmounted), the palette's row re-labels itself view-aware ('Back to workflow canvas'), the return lands on the canvas",
+      "ok": true,
+      "detail": "canvas-gone true · back-label true · canvas true · dash-btns 131"
+    },
+    {
+      "name": "D5h Reset view (100%) fired on the canvas: the palette closed, the canvas still standing (a view operation touches the viewport, never the world)",
+      "ok": true,
+      "detail": "canvas true"
+    },
+    {
+      "name": "D6 the adoption verbs are filmed, not fired (no throwaway world on a non-build day — the t874 standing item): Create standard SPA pipeline · Create SPA pipeline with presets… · Tidy layout · Spotlight noted jobs · Export canvas PNG · Export workflow JSON · Export pipeline shell script · Import workflow JSON · Open CryoFlow on GitHub (external tab) · Manage remote clusters (event door) · the Run rows (0 idle — absent) · the recent-clear (W2b)",
+      "ok": true,
+      "detail": "10/10 adoption verbs present in the DOM inventory",
+      "skipped": true
+    },
+    {
+      "name": "T1 the zero-mutation witness: the world exactly as found — 19 jobs (ids byte-same), the gallery one entry holding the fixture 3/3 [Centered iso view | Top-down slice | Front half clipped] — the room's fired doors were jumps, no-ops, view toggles and sheets",
+      "ok": true,
+      "detail": "jobs 19 same true · gallery 1 entry, 3 bookmarks"
+    },
+    {
+      "name": "T2 the faces stable after reload: the dashboard census face at the t846 receipt's 131, the room's headings unchanged (the module caches reset, the board does not)",
+      "ok": true,
+      "detail": "btns 131 · headings stable true"
+    },
+    {
+      "name": "T3 the ONE intended mutation, named and owned: the trail's new head survived the reload (\"Auto-pick (tutorial)\" at position 0 of 6) — the trail is the feature (t684); the receipt names it the walk's fingerprint, not world damage",
+      "ok": true,
+      "detail": "first \"Auto-pick (tutorial)\" · n 6"
+    }
+  ],
+  "pass": 32,
+  "fail": 0
+}
