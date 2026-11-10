@@ -1,0 +1,107 @@
+{
+  "walk": "t881-palette-notes-a11y",
+  "date": "2026-11-10T03:37:13.782Z",
+  "plan": {
+    "jobs": 19,
+    "idle": 0,
+    "notedAtColdOpen": 0,
+    "select2d": 1,
+    "select2dIdle": 0,
+    "host": "Motion Correction 1",
+    "classNoteCap": 12,
+    "paletteReadsLibPredicate": true
+  },
+  "namedMutations": [
+    "① the note itself — written AND erased through the inspector's real editor; the PATCH law stores \"\" as NULL (the world keeps no ash; the note channel's own @updatedAt is the only moved byte, named)",
+    "② the trail's new head — the W1 jump and the W6 arrival (t684's law; the feature IS the mutation)",
+    "③ the job journal's local lens — the walk's two gestures each landed a \"note\" event (localStorage cryoflow.job-journal:v1, the Task 720 second reading rendered them as dashboard buttons); read, receipted HERE, and restored to zero at D3 so the t846 gate's bit-for-bit faces stay calibrated to the world"
+  ],
+  "honestSkips": [
+    "S3 the Class notes group's PRESENCE walk is the named honest skip: rows, the class chip, the host-name column, the jumpToClassNote deep link (params tab + focusCls) and the 12-cap heading suffix need an IDLE select2d host with a completed upstream — this world carries none and a non-build day creates none (the adoption world is the t874 build-day item); its ABSENCE is filmed at S1 and W5 with the gate named"
+  ],
+  "checks": [
+    {
+      "name": "S0 the plan from the API + hasJudgment re-derived: 19 jobs (idle 0), noted 0 at cold open (the world as found carries zero judgments); the Class notes predicate's world: 1 select2d candidate(s) → 0 idle after the STATUS gate → the door closed at its middle gate (the upstream gate moot)",
+      "ok": true,
+      "detail": "jobs 19 · noted 0 · select2d 1 (idle 0)"
+    },
+    {
+      "name": "S1 the cold-open planned absence of BOTH Notes groups (no judgments → no group; no idle select2d host → no class-notes rows — a promise the palette must not make) + the seven t880 headings and the walked siblings still in the room",
+      "ok": true,
+      "detail": "notes absent true · classnotes absent true"
+    },
+    {
+      "name": "S2 the source's own law re-parsed at run time: the Notes heading template, the Class notes heading template (with its cap-suffix law ` — first N`), CLASS_NOTE_CAP = 12, and the palette importing hasJudgment from lib/class-notes (the ONE-predicate law: the canvas lens, the header chip, the dashboard filter and this room read the same function)",
+      "ok": true,
+      "detail": "cap 12 · headings true/true · cap-suffix true · lib-import true"
+    },
+    {
+      "name": "W1 the host jump through the Jobs group: the palette closed, the inspector on \"Motion Correction 1\" — the trail's named mutation ② begins here (t684's law: the jump speaks to the trail)",
+      "ok": true,
+      "detail": "dlg 1 · title \"Motion Correction 1 — job inspectorMotion Correction 1comple\""
+    },
+    {
+      "name": "W2 THE WRITE: the inspector's Overview tab reached (the note editor's home — the smart default had landed the completed job on Results), the editor (the one place a note is written — the notes-wall's own doctrine) took the note, the debounced flush landed (data-note-state \"saved\"), the header spotlight chip counted 0 → 1 and armed (hasJudgment's cross-surface law — the SAME predicate the palette reads), the API carries the note",
+      "ok": true,
+      "detail": "overview true · state \"saved\" · chip 0 → 1 · api note QA walk t881 — good classes ne"
+    },
+    {
+      "name": "W3 THE GROUP MOUNTS: heading \"Notes · 1 annotated job\" (the re-parsed template's 1-job dialect, no plural s), the row speaks the host by name, the hint \"jump to the note's job and open its inspector\", the middle column carries the note TEXT, and NO class badge (the host carries no class notes — the capsule's honest-absent arm)",
+      "ok": true,
+      "detail": "heading true · label \"Motion Correction 1\" · badge null"
+    },
+    {
+      "name": "W4 the search laws: the leading token \"note\" lands the host row (the value's own first word), and \"ice edge\" — a PHRASE from the note's body, absent from the job's name and type — lands the SAME row (the note text is the searchable payload; the scientist's own words are the index)",
+      "ok": true,
+      "detail": "\"note\" → [\"Motion Correction 1\"] · \"ice edge\" → [\"Motion Correction 1\"]"
+    },
+    {
+      "name": "W5 the two groups' independence: with ONE noted job now in the room, the Class notes group is STILL absent — its own three-gate predicate (select2d × idle × upstreamDone) has no stage in this world (zero idle select2d hosts, the S0 plan), and the Notes group's mount did not conjure it",
+      "ok": true,
+      "detail": "notes true · classnotes absent true"
+    },
+    {
+      "name": "W6 the arrival: the Notes row fires → the palette closes, the inspector on the host (jumpToJob's shape — the same door the Jobs group opens; the note's row and the job's row land in the same place)",
+      "ok": true,
+      "detail": "dlg 1 · title \"Motion Correction 1 — job inspectorMotion Correction 1comple\""
+    },
+    {
+      "name": "S3 the Class notes group's PRESENCE walk is the named honest skip: rows, the class chip, the host-name column, the jumpToClassNote deep link (params tab + focusCls) and the 12-cap heading suffix need an IDLE select2d host with a completed upstream — this world carries none and a non-build day creates none (the adoption world is the t874 build-day item); its ABSENCE is filmed at S1 and W5 with the gate named",
+      "ok": true,
+      "detail": "the build-day bill carries the idle-host prerequisite",
+      "skipped": true
+    },
+    {
+      "name": "D1 THE ERASE through the same editor: the inspector still open (the room's writing hand never left), the note cleared, the flush landed (\"saved\"), the header chip counted 1 → 0 and disarmed again, and the API carries NULL (the PATCH law: \"\" clears → stored as NULL — the write channel's own way of forgetting)",
+      "ok": true,
+      "detail": "inspector true · state \"saved\" · chip 1 → 0 · api note null"
+    },
+    {
+      "name": "D2 THE GROUP DISSOLVES: with the note erased, the Notes group is gone — no heading, no row, no ghost (the source law's other face: {notedJobs.length > 0 && …} — a group that exists only while its predicate does)",
+      "ok": true,
+      "detail": "notes absent true"
+    },
+    {
+      "name": "D3 the journal's named restoration (the walk's third named mutation): the per-browser lens carried 2 note event(s) from the walk's own gestures — read, RECEIPTED (this file's namedMutations), and returned to zero; the wall's second reading goes back to the world's own face and the t846 gate's bit-for-bit baseline stays calibrated to the world, not to the instrument's own fingerprints",
+      "ok": true,
+      "detail": "before 2 · removed 2 · after 0"
+    },
+    {
+      "name": "T1 the world byte-intact: 19/19 job ids byte-same, the host's payload projection byte-same (name, type, status, progress, params, ranParams, result, note, x, y, workspaceId) with note NULL again — the room wrote and erased its own subject and the world keeps no ash; the THREE named fingerprints: ① the note channel's own @updatedAt (moved, as any Prisma write does — the channel's metadata, not world damage), ② the trail's new head (owned at T3), ③ the journal's local lens cleaned of the walk's own two note events (owned at D3)",
+      "ok": true,
+      "detail": "ids same true · payload same true · @updatedAt moved true · fixture 3/3"
+    },
+    {
+      "name": "T2 the faces stable after reload: the dashboard census face at the t846 receipt's 131 — the room's write and erase left no scar on the board (the journal's own two rows were restored at D3; a walk that shifts a measured face must name it AND hand it back)",
+      "ok": true,
+      "detail": "btns 131"
+    },
+    {
+      "name": "T3 the trail's named fingerprint survives the reload: \"Motion Correction 1\" heads Recent jobs (n 6) — the W1 jump and the W6 arrival both spoke to the trail; the feature IS the mutation (t684), the receipt names it the walk's fingerprint, not world damage",
+      "ok": true,
+      "detail": "first \"Motion Correction 1\" · n 6"
+    }
+  ],
+  "pass": 16,
+  "fail": 0
+}
