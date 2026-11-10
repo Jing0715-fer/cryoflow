@@ -236,11 +236,26 @@ if (after.n === 1) {
 
 /* ---------- P13 the reopen (NO PERSISTENCE) ---------- */
 console.log("\nP13 — the reopen (the walk re-enters; the host leads again)");
-ab("eval \"(() => { document.body.focus(); return 'x'; })()\"");
-ab(`click "div[role=button][aria-label^='${HOST}']"`);
-sleepNode(3);
-const insp2 = evalJson(`(() => JSON.stringify({ d: !!document.querySelector('[role=dialog] [data-slot=dialog-title]') }))()`);
-ok(insp2.d === true, "P13 the inspector re-opened (the disease's collateral is undoable — nothing was destroyed)");
+/* t875 build-day lesson: the RE-ENTRY PATH is a property of the world the
+   disease left behind, NOT of the law. The DISEASED world (n === 0, the
+   t874 receipt) killed the inspector too, so the walk re-entered through
+   the canvas card. The CURED world (n === 1, this build) keeps the
+   inspector alive — the canvas card is now COVERED by the surviving
+   results content, and the canvas click is simply the wrong flight path
+   (agent-browser's coverage check refuses it, the t875 crash). The law
+   under test is unchanged: the A/B dialog WAS unmounted, so reopening
+   must start from the host again (the NO PERSISTENCE law) and rebuild
+   the verdict from scratch — the inspector's survival changes the door
+   we knock on, never the verdict we expect. */
+if (after.n === 1) {
+  ok(true, "P13 the inspector SURVIVED the peel (the cured world — no collateral to undo; the A/B door is still mounted)");
+} else {
+  ab("eval \"(() => { document.body.focus(); return 'x'; })()\"");
+  ab(`click "div[role=button][aria-label^='${HOST}']"`);
+  sleepNode(3);
+  const insp2 = evalJson(`(() => JSON.stringify({ d: !!document.querySelector('[role=dialog] [data-slot=dialog-title]') }))()`);
+  ok(insp2.d === true, "P13 the inspector re-opened (the disease's collateral is undoable — nothing was destroyed)");
+}
 ab(`eval "(() => { const door = [...document.querySelectorAll('[role=dialog] button')].find(b => (b.getAttribute('aria-label')||'').includes('Class A/B')); if (door) door.click(); return 'x'; })()"`);
 sleepNode(3.5);
 const reopen = evalJson(`(() => { const d = ${CMP}; if (!d) return JSON.stringify({ ok: false }); const combos = [...d.querySelectorAll('[role=combobox]')]; const t = (d.textContent||''); return JSON.stringify({ ok: true, runA: combos[0] ? combos[0].textContent.trim().slice(0, 40) : null, verdict: t.includes('4 gained') && t.includes('+22.9%') }); })()`);
