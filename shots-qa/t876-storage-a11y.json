@@ -1,0 +1,200 @@
+{
+  "instrument": "t876-storage-a11y",
+  "worldMode": "build",
+  "build": "H-735cuh09-1wu5NpkjGq",
+  "date": "2026-11-10T00:26:40.062Z",
+  "faces": {
+    "arrival": {
+      "nDialogs": 1,
+      "heading": "Project storage"
+    },
+    "region": {
+      "named": 1,
+      "tabIndex": 1
+    },
+    "names": {
+      "pgUn": 0,
+      "dlgUn": 0
+    },
+    "summary": {
+      "census": 1,
+      "stamp": 1
+    },
+    "whale": {
+      "text": "The heaviest run — 2D Classification (tutorial) — holds 729.9 MB, 53% of the project. Weigh it →",
+      "door": 1
+    },
+    "legend": {
+      "chips": 5
+    },
+    "runs": {
+      "bars": 18
+    },
+    "runLens": {
+      "name": "2D Classification (tutorial) run lens"
+    },
+    "fileLens": {
+      "name": "Maps file lens"
+    },
+    "graveyard": {
+      "present": 0
+    },
+    "erasers": {
+      "count": 17
+    },
+    "pours": {
+      "count": 17
+    },
+    "escape": {
+      "after": 0
+    },
+    "world": {
+      "btns": 153,
+      "jobs": 19
+    }
+  },
+  "ledger": {
+    "arrival": {
+      "arm": "arm 3",
+      "ok": true,
+      "drift": 0,
+      "identical": true,
+      "moved": {
+        "lens": [],
+        "world": []
+      }
+    },
+    "erasers": {
+      "arm": "arm 3",
+      "ok": true,
+      "drift": 0,
+      "identical": true,
+      "moved": {
+        "lens": [],
+        "world": []
+      }
+    },
+    "escape": {
+      "arm": "arm 3",
+      "ok": true,
+      "drift": 0,
+      "identical": true,
+      "moved": {
+        "lens": [],
+        "world": []
+      }
+    },
+    "fileLens": {
+      "arm": "arm 3",
+      "ok": true,
+      "drift": 0,
+      "identical": true,
+      "moved": {
+        "lens": [],
+        "world": []
+      }
+    },
+    "graveyard": {
+      "arm": "arm 3",
+      "ok": true,
+      "drift": 0,
+      "identical": true,
+      "moved": {
+        "lens": [],
+        "world": []
+      }
+    },
+    "legend": {
+      "arm": "arm 3",
+      "ok": true,
+      "drift": 0,
+      "identical": true,
+      "moved": {
+        "lens": [],
+        "world": []
+      }
+    },
+    "names": {
+      "arm": "arm 3",
+      "ok": true,
+      "drift": 0,
+      "identical": true,
+      "moved": {
+        "lens": [],
+        "world": []
+      }
+    },
+    "pours": {
+      "arm": "arm 3",
+      "ok": true,
+      "drift": 0,
+      "identical": true,
+      "moved": {
+        "lens": [],
+        "world": []
+      }
+    },
+    "region": {
+      "arm": "arm 3",
+      "ok": true,
+      "drift": 0,
+      "identical": true,
+      "moved": {
+        "lens": [],
+        "world": []
+      }
+    },
+    "runLens": {
+      "arm": "arm 3",
+      "ok": true,
+      "drift": 0,
+      "identical": true,
+      "moved": {
+        "lens": [],
+        "world": []
+      }
+    },
+    "runs": {
+      "arm": "arm 3",
+      "ok": true,
+      "drift": 0,
+      "identical": true,
+      "moved": {
+        "lens": [],
+        "world": []
+      }
+    },
+    "summary": {
+      "arm": "arm 3",
+      "ok": true,
+      "drift": 0,
+      "identical": true,
+      "moved": {
+        "lens": [],
+        "world": []
+      }
+    },
+    "whale": {
+      "arm": "arm 3",
+      "ok": true,
+      "drift": 0,
+      "identical": true,
+      "moved": {
+        "lens": [],
+        "world": []
+      }
+    },
+    "world": {
+      "arm": "arm 3",
+      "ok": true,
+      "drift": 0,
+      "identical": true,
+      "moved": {
+        "lens": [],
+        "world": []
+      }
+    }
+  },
+  "pass": 27,
+  "fail": 0
+}
