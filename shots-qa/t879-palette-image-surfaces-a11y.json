@@ -1,0 +1,113 @@
+{
+  "walk": "t879-palette-image-surfaces-a11y",
+  "date": "2026-11-10T02:29:30.395Z",
+  "plan": {
+    "walls": [
+      "Import Movies 1",
+      "Motion Correction 1"
+    ],
+    "classes": [
+      "2D Classification (tutorial)",
+      "3D Classification (tutorial)",
+      "Initial Model (tutorial)",
+      "InitialModel (seeded)"
+    ],
+    "runs": [
+      "Topaz Denoise (seeded)"
+    ]
+  },
+  "checks": [
+    {
+      "name": "S0 the plan computed from the API by the source's own capability gates: 2 walls [Import Movies 1 | Motion Correction 1], 4 classifications, 1 denoise run(s) — at 19 jobs",
+      "ok": true,
+      "detail": "jobs 19 · walls 2 · classes 4 · runs 1"
+    },
+    {
+      "name": "S1 the three headings verbatim from the measured plan (count + plural, no '— first' under the cap)",
+      "ok": true,
+      "detail": "[Frame galleries · 2 walls | Class averages · 4 classifications | Denoise compare · 1 run]"
+    },
+    {
+      "name": "S2 the shape whitelist + the membership by name: every row's label and hint speak the family's own dialect, and the DOM membership equals the API-derived plan (a row never promises a face the job cannot mount)",
+      "ok": true,
+      "detail": "walls [Frame gallery — Import Movies 1 | Frame gallery — Motion Correction 1] · classes 4 · runs [Denoise compare — Topaz Denoise (seeded)]"
+    },
+    {
+      "name": "W1 zero unnamed mouths across the trio (the groups are jump-only: no buttons expected, every row's text carries its job's name)",
+      "ok": true,
+      "detail": "groups 3 · btns 0 · unnamed 0 · emptyRows 0"
+    },
+    {
+      "name": "W2a the ladder's idle arm: all 7 thumbs hidden at open (no space claimed for a preview nobody asked for)",
+      "ok": true,
+      "detail": "total 7 · idleHidden 7"
+    },
+    {
+      "name": "W2b the loading→ready arm on the first wall (\"Import Movies 1\"): the tile renders while the row is active, the title teaches (\"First frame of …\"), the img decorative (alt + aria-hidden)",
+      "ok": true,
+      "detail": "state ready · hidden false · title \"First frame of Import Movies 1's wall\""
+    },
+    {
+      "name": "W2c the gesture law: the pointer moved to the classes row — the frames tile hides again, the classes tile mounts with ITS dialect's title (\"First class of …\")",
+      "ok": true,
+      "detail": "frames hidden true · classes state ready · title \"First class of 2D Classification (tutorial)\""
+    },
+    {
+      "name": "W2d the denoise arm (\"Topaz Denoise (seeded)\"): the tile speaks the wall's own gate (\"First pair of …\"), the denoised leg's pixels (the t666 base layer)",
+      "ok": true,
+      "detail": "state ready · title \"First pair of Topaz Denoise (seeded)'s wall\""
+    },
+    {
+      "name": "W2e the cache arm: re-activating the first wall's row is INSTANT (state ready on the first read — the module cache skips the network; the peek never refetches a known wall)",
+      "ok": true,
+      "detail": "state ready (immediate read after 0.8s)"
+    },
+    {
+      "name": "W3 the search law: each family's value keywords surface exactly its own rows (2 / 4 / 1) and the cleared search returns the whole board",
+      "ok": true,
+      "detail": "\"frame gallery\" 2 · \"class averages\" 4 · \"denoise compare\" 1 · cleared 2"
+    },
+    {
+      "name": "W4 the caps, honestly not rideable at this world (2/4/1 under the 12-cap each): the cap arithmetic and the slice-before-filter search gap were FILMED in t878 (W1/W5c) and the three groups share that exact shape — the receipt records the generalization, no job is created to stage it",
+      "ok": true,
+      "detail": "conditional skip — the t878 receipt carries the cap + gap law (shots-qa/t878-palette-savedviews-a11y.json)"
+    },
+    {
+      "name": "J1 the frames arrival (t659's two gates): the palette closed, the inspector on \"Import Movies 1\", the OVERVIEW tab active, THE LIGHTBOX open naming the first frame and its position",
+      "ok": true,
+      "detail": "dlg 2 · tab Overview · lightbox \"mic_001.mrc1 of 24512×512 px · 1.0 MB · 1.77 Å/px · 300 kV ·\""
+    },
+    {
+      "name": "J1b the single-layer peel: one Escape lifts the lightbox, the inspector beneath survives (a page-borne stack never closes two layers with one key)",
+      "ok": true,
+      "detail": "dlgs 1"
+    },
+    {
+      "name": "J2 the classes arrival (t660's one-gate shape): the inspector on \"2D Classification (tutorial)\", the OVERVIEW tab active, the \"Class averages\" teaser section present — and NO lightbox (the teaser grid IS the browse surface; a link that promises the class overview must not open a viewer on top)",
+      "ok": true,
+      "detail": "dlg 1 · tab Overview · teaser true · imgs 8"
+    },
+    {
+      "name": "J3 the denoise arrival (t665's two-gate shape): the inspector on \"Topaz Denoise (seeded)\", the RESULTS tab active (the clearing of the way), the \"Denoise compare\" wall section in view with paired images — a link that promises a before/after wall puts the wall in view, not just the tab",
+      "ok": true,
+      "detail": "dlg 1 · tab Results · wall true · imgs 42"
+    },
+    {
+      "name": "J4 the one-shot law: re-opening \"Import Movies 1\" through the plain Jobs group lands on the inspector with NO lightbox (the J1 handshake was consumed; a stale request can never re-open — the Task 81 law)",
+      "ok": true,
+      "detail": "dlg 1 · lightbox none"
+    },
+    {
+      "name": "T1 the zero-mutation witness: the world exactly as found — 19 jobs, the gallery one entry holding the fixture 3/3 [Centered iso view | Top-down slice | Front half clipped] — the trio's faces are jumps and fetches, nothing else",
+      "ok": true,
+      "detail": "jobs 19 · gallery 1 entry, 3 bookmarks"
+    },
+    {
+      "name": "T2 the faces stable after reload: the dashboard census face at the t846 receipt's 131, the palette trio unchanged (the module thumb cache resets, the board does not)",
+      "ok": true,
+      "detail": "btns 131 · trio headings stable true"
+    }
+  ],
+  "pass": 18,
+  "fail": 0
+}

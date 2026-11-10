@@ -1,0 +1,37 @@
+{
+  "repair": "t879-import-symlink-repair",
+  "date": "2026-11-10T02:27:22.362Z",
+  "job": "cmw9wm30p0002q6a63su0xomv (Import Movies 1)",
+  "before": {
+    "symlinkTarget": "/home/z/empiar-10017/micrographs",
+    "pngStatus": 400,
+    "listStatus": 200
+  },
+  "after": {
+    "hardlinked": 24,
+    "pngStatus": 200,
+    "pngBytes": 91977,
+    "listStatus": 200,
+    "realpathInsideDataTree": true
+  },
+  "productGapForBuildDay": "A genuinely out-of-tree import source (another drive / UNC share) cannot be hardlinked cross-device — the engine's Linux import path should write .pathref markers (the design's own answer for unlinkable sources, which outputs/file already follows after containment accepts the marker) instead of raw out-of-tree symlinks. Sites: the import engine's workdir construction; the fixture chain (t372-empiar-chain / qa-t527-empiar-real-seed) chose the same symlink shape.",
+  "steps": [
+    {
+      "name": "B1 the before: the PNG leg refuses the symlinked source (400 'Path escapes the job directory'), the list leg speaks (the chrome-alive-pixels-dead signature)",
+      "ok": true,
+      "detail": "png 400 · list 200 · symlink → /home/z/empiar-10017/micrographs"
+    },
+    {
+      "name": "R1 24 movies hardlinked into the workdir (same filesystem, zero extra bytes; the source dir's removal can no longer kill them)",
+      "ok": true,
+      "detail": "linked 24/24 · realpath inside data tree true · nlink 3 · size 1049600"
+    },
+    {
+      "name": "A1 the PNG leg serves again (first + last frame, real PNG bytes), the list leg untouched (200/24) — the containment policy unchanged, the furniture now inside it",
+      "ok": true,
+      "detail": "png mic_001 200 91977B · mic_024 200 92968B · list 200"
+    }
+  ],
+  "pass": 3,
+  "fail": 0
+}
