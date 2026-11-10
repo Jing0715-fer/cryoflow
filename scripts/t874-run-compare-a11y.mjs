@@ -115,6 +115,15 @@ ab("open http://localhost:3000");
 sleepNode(5);
 const OPENING = evalJson("(() => JSON.stringify({ btns: document.querySelectorAll('button').length, dialogs: document.querySelectorAll('[role=dialog]').length }))()");
 ok(OPENING.dialogs === 0, `P0 the canvas opens bare (${OPENING.btns} buttons, zero dialogs)`);
+/* t875 — the world's job shape is the WORLD's, not the walk's: the t531
+   canonical seed legitimately carries the topaz branches and rerun history
+   (19 jobs where the healer's bare chain speaks 15), and the old P15 pin
+   (total === 15) would speak a FALSE red on every honest world. The law P15
+   protects is "the walk pressed no adopt, no open" — so the walk now
+   captures the world's own count at opening and reconciles at closing. */
+const OPEN_JOBS = (() => { try { return JSON.parse(execSync(
+  `curl -s -H "Origin: http://localhost:3000" "http://localhost:3000/api/projects"`,
+  { encoding: "utf8" })).projects[0].stats; } catch { return null; } })();
 
 /* ---------- P1 the entrance ---------- */
 console.log("\nP1 — the entrance (dynamic pan, the card, the inspector, the A/B door)");
@@ -282,7 +291,7 @@ try {
     { encoding: "utf8" }
   )).projects[0].stats;
 } catch { /* the probe itself failed — recorded below */ }
-ok(stats && stats.total === 15 && stats.completed === 15, `P15 the WORLD's jobs untouched (total ${stats ? stats.total : "?"}, completed ${stats ? stats.completed : "?"} — the walk pressed no adopt, no open)`);
+ok(stats && OPEN_JOBS && stats.total === OPEN_JOBS.total && stats.completed === OPEN_JOBS.completed, `P15 the WORLD's jobs untouched (opening ${OPEN_JOBS ? `${OPEN_JOBS.total}/${OPEN_JOBS.completed}` : "?"} == closing ${stats ? `${stats.total}/${stats.completed}` : "?"} — the walk pressed no adopt, no open; the count is the world's own, the t531 seed may legitimately speak 19)`);
 
 /* ---------- the drift ledger (per-face, the t857 shape) ---------- */
 console.log("\nL — the drift ledger");
