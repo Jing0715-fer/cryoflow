@@ -1,0 +1,165 @@
+{
+  "walk": "t878-palette-savedviews-a11y",
+  "date": "2026-11-10T02:05:59.318Z",
+  "preFixture": [
+    {
+      "id": "seedview1",
+      "name": "Centered iso view"
+    },
+    {
+      "id": "seedview2",
+      "name": "Top-down slice"
+    },
+    {
+      "id": "seedview3",
+      "name": "Front half clipped"
+    }
+  ],
+  "findings": [
+    "SEARCH GAP: the palette's SAVED_VIEWS_CAP=8 slices rows BEFORE cmdk's filter — bookmarks beyond the cap are invisible to search (filmed live on \"t878 specimen r04\"). Build-day fix: filter the flat list first, slice after, keep the honest \"first N\" heading."
+  ],
+  "checks": [
+    {
+      "name": "S0 the opening truth read THROUGH THE DOOR (gallery 200 + both lanes read; no 403 dressed as absence)",
+      "ok": true,
+      "detail": "gallery 200 · refine3d 3 rows [Centered iso view | Top-down slice | Front half clipped] · maskcreate 0 rows"
+    },
+    {
+      "name": "S1 the seed landed on top of the fixture: 3 + 7 = 10 bookmarks (refine3d at its 8-cap, Mask Create carries 2)",
+      "ok": true,
+      "detail": "PUT 200/200 · entries 2 · total 10"
+    },
+    {
+      "name": "S2 the group arrived through the palette's own door with the honest heading (the total AND the cap's count, verbatim)",
+      "ok": true,
+      "detail": "\"Saved views · 10 bookmarks — first 8\""
+    },
+    {
+      "name": "W1 the cap law on the DOM: 8 rows rendered of 10, the hidden 2 computed from the measured map (not assumed)",
+      "ok": true,
+      "detail": "rows 8 · hidden [t878 specimen r04 | t878 specimen r05]"
+    },
+    {
+      "name": "W2 the shape whitelist passed: every row carries the jump's hint + the 'Saved view — ' prefix; the thumb arm (3 fixture rows) and the Mountain fallback arm (5 specimen rows, each leading with the lucide-mountain) BOTH filmed, thumbs decorative (alt='')",
+      "ok": true,
+      "detail": "thumbs 3 · noThumb 5 (leading mountain 5) · badHint 0 · noPrefix 0 · fixture visible true"
+    },
+    {
+      "name": "W3 zero unnamed mouths (8 rows × pencil + X = 16 buttons), the pencil and X speak the bookmark's name exactly",
+      "ok": true,
+      "detail": "btns 16 · unnamed 0 · renBad 0 · delBad 0"
+    },
+    {
+      "name": "W4 the mouths' titles: the pencil teaches the keyboard grammar (Enter saves, Esc cancels), the delete names the job's own saved views",
+      "ok": true,
+      "detail": "pencil \"Rename “t878 specimen m01” — gives this bookmark a new name (Enter sav\" · job \"Mask Create (tutorial)\""
+    },
+    {
+      "name": "W4b the delete title names the row's job (the cross-project row's own speech, palette-sized)",
+      "ok": true,
+      "detail": "\"Delete “t878 specimen m01” — removes this bookmark from Mask Create (tutorial)'s saved views\""
+    },
+    {
+      "name": "W5a the search law (specimens): \"t878\" surfaces exactly the VISIBLE specimens (5 of 7 — the hidden 2 unreachable, the gap's first witness)",
+      "ok": true,
+      "detail": "rows 5 · visible specimens 5"
+    },
+    {
+      "name": "W5b the search law (the fixture): 'Centered' keeps the fixture's own row on the board — the fuzzy matcher's board is wider than an exact count, so the instrument asserts PRESENCE, not the matcher's score",
+      "ok": true,
+      "detail": "rows 6 · fixture row present true"
+    },
+    {
+      "name": "W5c THE GAP FINDING, filmed live: searching the hidden bookmark \"t878 specimen r04\" leaves the group with zero rows and HIDES it from the eye (the cap slices BEFORE the filter; the wall's Show-all has no palette counterpart). Build-day fix: filter first, slice after — recorded in the receipt",
+      "ok": true,
+      "detail": "rows 0 · group visible false"
+    },
+    {
+      "name": "W5d the search cleared: the group returns whole (8 rows, the honest heading again)",
+      "ok": true,
+      "detail": "rows 8 · \"Saved views · 10 bookmarks — first 8\""
+    },
+    {
+      "name": "W6 the keyboard reach: the pencil is rendered, enabled, focus lands — the three-voice reveal's contract aboard (measured where measurable)",
+      "ok": true,
+      "detail": "focus true · rendered true · contracts true/true"
+    },
+    {
+      "name": "W7 the jump law: the one-shot handshake spied at set-time (jobId + bookmarkId, the embed's own door), the palette closed, the inspector arrived on the row's job",
+      "ok": true,
+      "detail": "handshake {\"jobId\":\"cmw9ww9ht000jq6vhh1yky19x\",\"bookmarkId\":\"t878-r01\"} · heading \"3D Refine (tutorial) — job inspector3D Refine (tutorial)completedFocusDuplicateR\" · paletteGone true"
+    },
+    {
+      "name": "D1 the delete face: NO friction dialog (the palette's own immediate law — the wall's confirm is the wall's), the toast teaches the removal from the job, the row gone at zero wire cost, the heading re-renders 9 — first 8, the cross-mouth bus heard",
+      "ok": true,
+      "detail": "click ok true · X disabled false · alerts 0 · toast \"View “t878 specimen m01” deletedRemoved from Mask Create (tutorial)'s saved views.\" · rows 8 · heading \"Saved views · 9 bookmarks — first 8\" · bus 1"
+    },
+    {
+      "name": "D2 the cap's dissolve: 8 total == the cap — the \"— first\" suffix dissolves, the heading speaks the plain truth, rows == total",
+      "ok": true,
+      "detail": "rows 8 · \"Saved views · 8 bookmarks\""
+    },
+    {
+      "name": "D3 the server truth: the gallery drops the emptied entry — one entry (refine3d), 8 bookmarks, no Mask Create row",
+      "ok": true,
+      "detail": "entries 1 · total 8"
+    },
+    {
+      "name": "D4 the focus parked: after the delete spree the palette's input holds the focus (the grammar's home key)",
+      "ok": true,
+      "detail": "parked true"
+    },
+    {
+      "name": "R1 the edit shell: the input autofocused WITH the name, maxLength 40, the aria-label speaking the bookmark, the 'Saved view —' prefix dissolved (you are editing the name itself)",
+      "ok": true,
+      "detail": "AE true · value \"t878 specimen r01\" · maxLen 40 · prefixGone true"
+    },
+    {
+      "name": "R2 the Esc-cancel law: the shell closes, NO NEW toast (delta 0), the server keeps the old name — an edit that never happened is not a fact",
+      "ok": true,
+      "detail": "inputGone true · server \"t878 specimen r01\" · toast delta 0"
+    },
+    {
+      "name": "R3 the Enter-commit law: the toast speaks old → new on the job, the row AND the server agree (the palette's clock renames in place)",
+      "ok": true,
+      "detail": "toast \"View renamed“t878 specimen r02” is now “t878 r02 renamed” on 3D Refine (tutorial\" · server \"t878 r02 renamed\""
+    },
+    {
+      "name": "R4a the dupe law: the warning names the collision AND commits anyway ('Renamed anyway — consider a distinct name so the menu stays tell-apart'), the server carries the dupe",
+      "ok": true,
+      "detail": "toast \"A view named “t878 r02 renamed” already existsRenamed anyway — consider a distinct name so\" · server \"t878 r02 renamed\""
+    },
+    {
+      "name": "R4b the corrective rename: the row returns to a distinct name with the honest toast (the dupe's lesson learned in the same breath)",
+      "ok": true,
+      "detail": "toast \"View renamed“t878 specimen r02” is now “t878 r02 renamed” on 3D Refine (tutorial\""
+    },
+    {
+      "name": "R5 the silent-empty law: no draft → NO NEW toast (delta 0 over the baseline), the editor unmounted, the focus parked on the palette's input — an edit that never happened is not a fact worth announcing",
+      "ok": true,
+      "detail": "inputGone true · toast delta 0 (before 3, after 3) · focusParked true"
+    },
+    {
+      "name": "T1 the restoration: the fixture home on refine3d (3), Mask Create empty — the gallery back to one entry, 3 bookmarks",
+      "ok": true,
+      "detail": "PUT 200/200 · entries 1 · total 3"
+    },
+    {
+      "name": "T2 byte-faithful: refine3d holds the fixture exactly (ids + names), Mask Create empty — the t870 law's FULL form, presence included",
+      "ok": true,
+      "detail": "[Centered iso view | Top-down slice | Front half clipped] · maskcreate 0"
+    },
+    {
+      "name": "T3 the palette at the restored world: \"Saved views · 3 bookmarks\" (no suffix — under the cap), the fixture's own three names on the rows",
+      "ok": true,
+      "detail": "\"Saved views · 3 bookmarks\" · [Centered iso view | Top-down slice | Front half clipped]"
+    },
+    {
+      "name": "T4-T5 the cross-receipt witnesses: the dashboard face back to the t846 receipt's 131 (the fixture's 9 buttons home, ONLY the walk's own rows gone) and the world at 19/19",
+      "ok": true,
+      "detail": "btns 131 · jobs 19"
+    }
+  ],
+  "pass": 28,
+  "fail": 0
+}
