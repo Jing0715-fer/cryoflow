@@ -34,6 +34,7 @@
 import { readFileSync, writeFileSync, existsSync, mkdirSync, rmSync } from "node:fs";
 import { execSync } from "node:child_process";
 import { chromium } from "playwright";
+import { editEngineState } from "./t348-lib.mjs";
 import { installOriginDoor } from "./lib/qa-origin.mjs";
 installOriginDoor();
 
@@ -162,15 +163,19 @@ const seedJob = async (name, status, progress, stdoutLines, stderrLines) => {
   writeFileSync(`${wd}/run.err`, stderrLines.join("\n") + "\n");
   // register the run record the way the engine would (qa61 precedent:
   // the row is the source of truth for status, the state file for runs)
-  const state = existsSync(ENGINE_STATE) ? JSON.parse(readFileSync(ENGINE_STATE, "utf8")) : {};
-  state[j.id] = {
-    jobId: j.id, projectId: proj, type: "refine3d", pid: null,
-    cmd: "t119 seed (failure diagnosis)", workdir: wd,
-    logFile: `${wd}/run.out`, errFile: `${wd}/run.err`,
-    startedAt: new Date().toISOString(), outputs: {},
-    done: true, exitCode: status === "failed" ? 1 : 0,
-  };
-  writeFileSync(ENGINE_STATE, JSON.stringify(state, null, 2));
+  // t900 reach migration: the seed's whole-file write became the
+  // merge-write cure's own set intent — one key, fresh-read re-apply
+  // (readEngineState answers {} on a fresh box; the existsSync dance
+  // is the father's now, not this seeder's).
+  editEngineState((state) => {
+    state[j.id] = {
+      jobId: j.id, projectId: proj, type: "refine3d", pid: null,
+      cmd: "t119 seed (failure diagnosis)", workdir: wd,
+      logFile: `${wd}/run.out`, errFile: `${wd}/run.err`,
+      startedAt: new Date().toISOString(), outputs: {},
+      done: true, exitCode: status === "failed" ? 1 : 0,
+    };
+  });
   flipStatus(j.id, status, progress);
   seeded.push({ id: j.id, name: j.name, workdir: wd });
   // verify through the SAME api the Log console reads

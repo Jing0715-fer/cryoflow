@@ -34,6 +34,7 @@
  * navigation needed first.
  */
 import { execSync } from "node:child_process";
+import { editEngineState, readEngineState } from "./t348-lib.mjs";
 import { existsSync, rmSync } from "node:fs";
 import path from "node:path";
 
@@ -139,13 +140,11 @@ if (stage === "remove") {
   try {
     const fs = await import("node:fs");
     if (job?.id) {
-      const raw = fs.readFileSync(STATE_FILE, "utf8");
-      const runs = JSON.parse(raw);
-      if (runs[job.id]) {
-        delete runs[job.id];
-        const tmp = `${STATE_FILE}.t987.tmp`;
-        fs.writeFileSync(tmp, JSON.stringify(runs, null, 2));
-        execSync(`mv "${tmp}" "${STATE_FILE}"`);
+      // t900 reach migration: the tmp+mv whole-file write became the
+      // merge-write cure's own delete intent (the t899 primitive at the
+      // seat — mid-span engine records survive the cleanup).
+      if (readEngineState()[job.id]) {
+        editEngineState((runs) => { delete runs[job.id]; });
         console.log(`  run record removed: ${job.id}`);
       }
       const wd = workdirOf(job.id);

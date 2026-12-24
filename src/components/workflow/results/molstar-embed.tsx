@@ -5256,6 +5256,20 @@ export default function MolStarEmbed({ jobId, path, name, initialClipBox }: MolS
   const sendNoteTimer = useRef<number | null>(null);
   const flashSendNote = (text: string, ok: boolean) => {
     setClipSendNote({ text, ok });
+    // t900 — the receipt rides the app's ONE toast lane as well: the
+    // panel's note lives inside the viewer dialog, and when the send
+    // happens beside a stacked inspector the note can sit under the
+    // inspector's z-order (the t898 walk's buried-confirmation quirk —
+    // the send worked, the confirmation was invisible). The toast
+    // viewport is fixed z-[100], above every Dialog, so the receipt is
+    // readable wherever the user's attention actually is. The panel note
+    // stays — the local face belongs to the panel; the toast is the
+    // global face. One state change, two mouths, one birthplace.
+    toast({
+      title: ok ? "Crop sent to a new job" : "Crop send failed",
+      description: text,
+      variant: ok ? undefined : "destructive",
+    });
     if (sendNoteTimer.current) window.clearTimeout(sendNoteTimer.current);
     sendNoteTimer.current = window.setTimeout(() => setClipSendNote(null), 4200);
   };

@@ -16,8 +16,12 @@ import { fileURLToPath } from "node:url";
 import { editEngineState } from "./t348-lib.mjs";
 
 const REPO = fileURLToPath(new URL("..", import.meta.url)).replace(/\/$/, "");
-const dbPath = `${REPO}/db/cryoflow.db`;
-const statePath = `${REPO}/data/engine-state.json`;
+// CF_ROOT (the t348 law): the fixture leg seats the prune against a temp
+// root — the hammer's test swing never hits the real nail; unset → the
+// living repo, byte-identical behavior (t900).
+const ROOT = process.env.CF_ROOT ?? REPO;
+const dbPath = `${ROOT}/db/cryoflow.db`;
+const statePath = `${ROOT}/data/engine-state.json`;
 
 if (!existsSync(dbPath)) {
   console.error(`fossil-prune: no living db at ${dbPath} — refusing (the准绳 is the db)`);

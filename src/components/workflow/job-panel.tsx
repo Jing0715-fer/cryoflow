@@ -43,7 +43,7 @@ import {
 } from "lucide-react";
 import { PORT_COLORS, coerceParam, jobType, outputKindOf, portsCompatible, tabsFor, visibleOutputs } from "@/lib/workflow";
 import { registerParamFlusher, useWorkflowStore } from "@/lib/store";
-import { COMMAND_TEMPLATES } from "@/lib/relion/command-templates";
+import { COMMAND_TEMPLATES, ENGINE_NATIVE_TYPES } from "@/lib/relion/command-templates";
 import { ClassGallery } from "./class-gallery";
 import { CopyButton } from "./copy-button";
 import { RemoteStayNote } from "./remote-stay-note";
@@ -1966,6 +1966,14 @@ function PanelBody({ job }: { job: JobDTO }) {
   const relionMissing = system !== null && !system.found;
   const relionBridged = system !== null && system.found && system.execution === "wsl";
   const relionBlocked = relionMissing;
+  // t900 — engine-native types keep their LOCAL Run door when RELION is
+  // missing: runRealJob's native branches need no binary (the engine's own
+  // header: "import / mapimport / manualpick / select — no RELION binary
+  // needed"), and ENGINE_NATIVE_TYPES is the set that names them. The
+  // t898 walk found the idle mapimport's Run disabled by this gate — the
+  // door refused a lane the engine honestly owns. The hint still teaches
+  // the CLI family's requirement; the native family just runs.
+  const engineNativeRun = ENGINE_NATIVE_TYPES.has(job.type);
   const relionHint = relionMissing
     ? "RELION not detected — install it (or expose it in WSL) and press Re-detect in the top bar"
     : relionBridged
@@ -2067,7 +2075,7 @@ function PanelBody({ job }: { job: JobDTO }) {
       disabled={
         job.status === "running" ||
         job.linkedJobId != null ||
-        (remotePrimaryRun ? false : runPending || relionBlocked)
+        (remotePrimaryRun ? false : runPending || (relionBlocked && !engineNativeRun))
       }
       onClick={() => {
         // t397 — mode-honest routing: a CONTINUE never asks (the engine
