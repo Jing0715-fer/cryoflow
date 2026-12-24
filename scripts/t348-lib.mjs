@@ -153,12 +153,45 @@ export function readEngineState() {
  * The app's readRuns cache keys on mtime/size, so an external write busts
  * it naturally. Only call BETWEEN dispatches (a live run's record is the
  * app's own truth — never edit under it).
+ *
+ * t899 — THE MERGE-WRITE CURE (BUG #3's named primitive, t897): the naive
+ * shape above held a stale map across the mutation's span and wrote the
+ * WHOLE file back — a read at ride start could bury, minutes later, every
+ * record the engine (or another writer) had landed in between (the census
+ * clobber: 30→15 mid-ride, reproduced with a before/after witness). The
+ * cure keeps the caller's contract (mutate the map in place, t343) but
+ * changes what the write means: the caller's INTENT is computed as the
+ * per-top-level-key diff between the pre-mutation snapshot and the
+ * post-mutation map, then RE-APPLIED onto a FRESH read taken at write
+ * time. Keys the caller never touched keep whatever the world wrote while
+ * the span ran — the blast radius of a long read is now the keys the
+ * caller actually meant to change, and two writers touching different
+ * keys can no longer erase each other. (Same-key concurrent writes remain
+ * last-wins — the primitive narrows the disease; it does not invent a
+ * transaction. Nested in-place mutations surface through their owning
+ * top-level key's JSON diff, so every mutation shape is covered.)
  */
 export function editEngineState(mutate) {
   const st = readEngineState();
+  const beforeJson = JSON.stringify(st);
   mutate(st);
-  writeFileSync(`${ROOT}/data/engine-state.json`, JSON.stringify(st, null, 2));
-  return st;
+  const before = JSON.parse(beforeJson);
+  const intent = new Map(); // top-level key -> { op: "set", value } | { op: "del" }
+  for (const k of Object.keys(st)) {
+    if (!(k in before) || JSON.stringify(before[k]) !== JSON.stringify(st[k])) {
+      intent.set(k, { op: "set", value: st[k] });
+    }
+  }
+  for (const k of Object.keys(before)) {
+    if (!(k in st)) intent.set(k, { op: "del" });
+  }
+  const fresh = readEngineState();
+  for (const [k, op] of intent) {
+    if (op.op === "set") fresh[k] = op.value;
+    else delete fresh[k];
+  }
+  writeFileSync(`${ROOT}/data/engine-state.json`, JSON.stringify(fresh, null, 2));
+  return fresh;
 }
 
 /** The remote manifest the Files tab rides. */

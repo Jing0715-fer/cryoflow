@@ -115,6 +115,9 @@ function sanitizeLast(raw: string): { form: FormState; preset: string | null } |
 }
 
 function loadLast(): { form: FormState; preset: string | null } | null {
+  // the family shape (t980's law, the t889 band's named drift): the guard,
+  // not a swallowed ReferenceError, is the SSR face
+  if (typeof window === "undefined") return null;
   try {
     const raw = localStorage.getItem(LAST_KEY);
     return raw ? sanitizeLast(raw) : null;
@@ -124,6 +127,7 @@ function loadLast(): { form: FormState; preset: string | null } | null {
 }
 
 function saveLast(form: FormState, preset: string | null): void {
+  if (typeof window === "undefined") return;
   try {
     localStorage.setItem(LAST_KEY, JSON.stringify({ form, preset }));
   } catch {
@@ -375,6 +379,7 @@ function CustomTemplatesSection({ onEditingChange }: { onEditingChange: (active:
       className="h-6 gap-1 px-2 text-[11px]"
       onClick={pickImportFiles}
       disabled={importing}
+      aria-label={importing ? "Import (the import is running)" : "Import"}
       title="Import shared template .json files into this project's shelf"
       data-testid={testid}
     >
@@ -408,6 +413,7 @@ function CustomTemplatesSection({ onEditingChange }: { onEditingChange: (active:
             className="h-6 gap-1 px-2 text-[11px]"
             onClick={exportAll}
             disabled={exportingAll}
+            aria-label={exportingAll ? "Export all (the export is running)" : "Export all"}
             title="Download every template as one bundle .json file"
             data-testid="custom-template-export-all"
           >
@@ -517,7 +523,7 @@ function CustomTemplatesSection({ onEditingChange }: { onEditingChange: (active:
                 type="button"
                 onClick={() => setSearchQ("")}
                 aria-label="Clear filter"
-                className="rounded-sm p-px hover:bg-muted"
+                className="rounded-sm p-px hover:bg-muted focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring"
                 data-testid="custom-template-search-clear"
               >
                 <X className="size-3" aria-hidden="true" />
@@ -602,7 +608,7 @@ function CustomTemplatesSection({ onEditingChange }: { onEditingChange: (active:
                   <Button
                     size="sm"
                     variant="ghost"
-                    className="h-6 px-2 text-[11px] opacity-0 transition-opacity hover:bg-primary/10 hover:text-primary focus-visible:opacity-100 group-hover:opacity-100"
+                    className="h-6 px-2 text-[11px] opacity-0 transition-opacity hover:bg-primary/10 hover:text-primary focus-visible:opacity-100 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring group-hover:opacity-100"
                     onClick={() => {
                       setRenameValue(t.name);
                       setRenameId(t.id);
@@ -616,7 +622,7 @@ function CustomTemplatesSection({ onEditingChange }: { onEditingChange: (active:
                   <Button
                     size="sm"
                     variant="ghost"
-                    className="h-6 px-2 text-[11px] opacity-0 transition-opacity hover:bg-primary/10 hover:text-primary focus-visible:opacity-100 group-hover:opacity-100"
+                    className="h-6 px-2 text-[11px] opacity-0 transition-opacity hover:bg-primary/10 hover:text-primary focus-visible:opacity-100 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring group-hover:opacity-100"
                     onClick={() => exportOne(t)}
                     disabled={exporting}
                     aria-label={`Export template ${t.name}`}
@@ -632,7 +638,7 @@ function CustomTemplatesSection({ onEditingChange }: { onEditingChange: (active:
                   <Button
                     size="sm"
                     variant="ghost"
-                    className="h-6 px-2 text-[11px] text-danger-600 opacity-0 transition-opacity hover:bg-danger-500/10 hover:text-danger-700 focus-visible:opacity-100 group-hover:opacity-100"
+                    className="h-6 px-2 text-[11px] text-danger-600 opacity-0 transition-opacity hover:bg-danger-500/10 hover:text-danger-700 focus-visible:opacity-100 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring group-hover:opacity-100"
                     onClick={() => setArmDeleteId(t.id)}
                     aria-label={`Delete template ${t.name}`}
                     title="Forget this template"
@@ -644,6 +650,7 @@ function CustomTemplatesSection({ onEditingChange }: { onEditingChange: (active:
                     size="sm"
                     className="h-6 gap-1 px-2.5 text-[11px]"
                     disabled={applying}
+                    aria-label={applying ? "Apply (the template is being applied)" : "Apply"}
                     onClick={() => apply(t)}
                     data-testid="custom-template-apply"
                   >
@@ -785,7 +792,7 @@ export function TemplatePresetsDialog() {
   return (
     <Dialog open={open} onOpenChange={setOpen}>
       <DialogContent
-        className="max-w-lg gap-4"
+        className="sm:max-w-lg gap-4"
         data-canvas-ui="template-presets-dialog"
         onEscapeKeyDown={(e) => {
           if (shelfEditing) e.preventDefault();
@@ -815,7 +822,7 @@ export function TemplatePresetsDialog() {
                 onClick={() => pickPreset(p)}
                 aria-pressed={active}
                 className={cn(
-                  "rounded-lg border p-2 text-left transition-all",
+                  "rounded-lg border p-2 text-left transition-all focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring",
                   active
                     ? "border-primary bg-primary/5 ring-1 ring-primary"
                     : "bg-card hover:border-primary/40 hover:bg-muted/50"
@@ -944,13 +951,20 @@ export function TemplatePresetsDialog() {
               onClick={resetToDefaults}
               disabled={busy}
               title="Return all knobs to the job-spec defaults"
+              aria-label={busy ? "Reset (a pipeline is being created)" : "Reset"}
             >
               Reset
             </Button>
-            <Button variant="ghost" size="sm" onClick={() => setOpen(false)} disabled={busy}>
+            <Button
+              variant="ghost"
+              size="sm"
+              onClick={() => setOpen(false)}
+              disabled={busy}
+              aria-label={busy ? "Cancel (a pipeline is being created)" : "Cancel"}
+            >
               Cancel
             </Button>
-            <Button size="sm" onClick={() => void create()} disabled={busy} className="gap-1.5">
+            <Button size="sm" onClick={() => void create()} disabled={busy} aria-busy={busy} className="gap-1.5">
               <Wand2 className="size-3.5" aria-hidden="true" />
               {busy ? "Creating…" : "Create pipeline"}
             </Button>

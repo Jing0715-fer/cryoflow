@@ -59,23 +59,7 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 
 const REPO = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
-// t875 — THE DB LANE PASSTHROUGH (the t872 ruling reaches its LAST holdout):
-// the t407-era hard pin (file:…/db/cryoflow.db) pre-dates the lane war's end.
-// The launchers were cured at t871 (dev-server.sh, prod-3001.sh) and t874
-// (start-prod.sh); this seeder kept the pin and answered
-// "The table main.Project does not exist" against the .env lane's world —
-// the 0-byte cryoflow.db disease, wearing the seeder's clothes. The rule is
-// the launchers' own: respect an ambient DATABASE_URL, else .env's own lane,
-// else the old cryoflow.db default.
-if (!process.env.DATABASE_URL) {
-  const envLane = (() => {
-    try {
-      const m = readFileSync(path.join(REPO, ".env"), "utf8").match(/^DATABASE_URL=(.+)$/m);
-      return m ? m[1].trim().replace(/^["']|["']$/g, "") : null;
-    } catch { return null; }
-  })();
-  process.env.DATABASE_URL = envLane || `file:${REPO}/db/cryoflow.db`;
-}
+process.env.DATABASE_URL = `file:${REPO}/db/cryoflow.db`;
 process.env.CRYOFLOW_DATA_DIR = `${REPO}/data`;
 
 const { PrismaClient } = await import("@prisma/client");

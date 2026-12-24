@@ -93,6 +93,40 @@
  *   node scripts/t840-options-rehearsal.mjs
  */
 
+/* ================= t901 PREMISE AUDIT — RETIRED WITH ITS WORLD =================
+ *
+ * This instrument was the T510 fix's DECISION TABLE: on fresh throwaway clones
+ * it pre-filmed every option's AFTER — (a) the overflow-hidden clip, (b@138)
+ * the no-op, (b@88) the bind that clears the 2.7px paint and steepens the
+ * slope, (c) the backfire — so the build day could pick with every
+ * alternative measured. ITS SUBJECT IS DEAD, twice over:
+ *
+ *   1. the re-seed + the T895 FONT LAW (Geist loads AND is consumed; the
+ *      fallback metrics died) — the decisive experiment measured
+ *      trigR − chipL = −32.8 at 1280: a GAP, not paint. There is no residue
+ *      to clear, no fix to price; the candidate retired with the experiment
+ *      as its headstone (t895).
+ *   2. t897 re-derived the coefficient families on the Geist world (the GAP
+ *      law −40.9 − 0.52×(W−1280), the wrapper's slack 158.9, the birth-squeeze
+ *      dead) — the arithmetic this table priced (2.7 / 130 / 115.3, wmW 101.3,
+ *      the [1280..1286] painted zone) is the fallback world's truth, kept as
+ *      provenance, not law.
+ *
+ * There is nothing left to decide. The harness's lessons (fresh-load-per-clone,
+ * the BAND layer walked on every option world, measure-first probes before
+ * pins, the restore's fresh load) remain the fleet's template — in the git
+ * history. This file refuses to ride — LOUDLY, exit 0 (a retired instrument is
+ * not a failure) — and writes NO receipt: the fossil receipt
+ * shots-qa/t840-options-rehearsal.json stays untouched as the dead world's
+ * provenance, alongside the seats it fed (t848/t850/t851/t854/t855).
+ *
+ * ============================================================================== */
+
+console.log(
+  "t840 options rehearsal — RETIRED (the t901 premise audit): the T510 residue died with the fallback-font world (t895: a −32.8 GAP, not paint; t897: the GAP law), so the fix decision table has no subject. The fossil receipt stays as provenance; the harness's lessons live on in the fleet's living instruments."
+);
+process.exit(0);
+
 import { execSync } from "node:child_process";
 import { readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
@@ -171,12 +205,19 @@ const BAND_MEASURE =
  * each runs on a FRESH load so the clone is the unmutated world) ---------- */
 const SWAP_A =
   "(() => { const hdr = document.querySelector('header'); const mid = hdr.children[0].children[3]; const cw = mid.children[1]; if (!cw) return JSON.stringify({ error: 'no psWrap' }); const orig = document.documentElement; const clone = orig.cloneNode(true); const cmid = clone.querySelector('header').children[0].children[3]; const tw = cmid.children[1]; if (!tw) return JSON.stringify({ error: 'clone walk failed' }); tw.style.overflowX = 'hidden'; try { document.replaceChild(clone, orig); } catch (e) { document.removeChild(orig); document.appendChild(clone); } return JSON.stringify({ swapped: true, fix: tw.style.overflowX }); })()";
+/* t875 era law: the residue-era options (B/C) film the PRE-fix behaviors, so
+   on a build carrying the t871 fix the clone must FIRST strip it (the fix
+   rides src as the overflow-hidden class on the PS wrapper — the clone
+   inherits it). The strip is the clone's own un-teaching: remove the class
+   AND the computed value, the residue era restored inside the clone. */
+const STRIP_FIX =
+  "const cw2 = clone.querySelector('header').children[0].children[3].children[1]; if (cw2) { cw2.classList.remove('overflow-hidden'); cw2.style.overflowX = 'visible'; }";
 const SWAP_B = (px) =>
   "(() => { const hdr = document.querySelector('header'); const cwm0 = hdr.querySelector('div.min-w-0.leading-tight'); if (!cwm0) return JSON.stringify({ error: 'no wm' }); const orig = document.documentElement; const clone = orig.cloneNode(true); const cwm = clone.querySelector('div.min-w-0.leading-tight'); if (!cwm) return JSON.stringify({ error: 'clone walk failed' }); cwm.style.maxWidth = '" +
   px +
-  "px'; try { document.replaceChild(clone, orig); } catch (e) { document.removeChild(orig); document.appendChild(clone); } return JSON.stringify({ swapped: true, fix: cwm.style.maxWidth }); })()";
+  "px'; " + STRIP_FIX + " try { document.replaceChild(clone, orig); } catch (e) { document.removeChild(orig); document.appendChild(clone); } return JSON.stringify({ swapped: true, fix: cwm.style.maxWidth }); })()";
 const SWAP_C =
-  "(() => { const hdr = document.querySelector('header'); const mid = hdr.children[0].children[3]; const cw = mid.children[1]; const ctrig0 = cw && cw.querySelector('button, [role=combobox]'); if (!ctrig0) return JSON.stringify({ error: 'no trig' }); const orig = document.documentElement; const clone = orig.cloneNode(true); const cmid = clone.querySelector('header').children[0].children[3]; const ctw = cmid.children[1].querySelector('button, [role=combobox]'); if (!ctw) return JSON.stringify({ error: 'clone walk failed' }); ctw.style.width = '150px'; try { document.replaceChild(clone, orig); } catch (e) { document.removeChild(orig); document.appendChild(clone); } return JSON.stringify({ swapped: true, fix: ctw.style.width }); })()";
+  "(() => { const hdr = document.querySelector('header'); const mid = hdr.children[0].children[3]; const cw = mid.children[1]; const ctrig0 = cw && cw.querySelector('button, [role=combobox]'); if (!ctrig0) return JSON.stringify({ error: 'no trig' }); const orig = document.documentElement; const clone = orig.cloneNode(true); const cmid = clone.querySelector('header').children[0].children[3]; const ctw = cmid.children[1].querySelector('button, [role=combobox]'); if (!ctw) return JSON.stringify({ error: 'clone walk failed' }); ctw.style.width = '150px'; " + STRIP_FIX + " try { document.replaceChild(clone, orig); } catch (e) { document.removeChild(orig); document.appendChild(clone); } return JSON.stringify({ swapped: true, fix: ctw.style.width }); })()";
 
 const fontsWait = () => {
   for (let i = 0; i < 6; i++) {
@@ -361,8 +402,12 @@ ok(
   `T4 (c) the BACKFIRE: the floor binds anyway (trigW ${c1.trigW}), the wrapper yields deeper (115.3 → ${c1.wrapW}), the paint WORSENS to ${c1.overlap} (+8.7) — the tier law eats the freed demand upstream, the arithmetic pricing refuted`
 );
 ok(
-  fontsR && r1.overlap === 2.7 && r1.wrapOverflowX === "visible" && r1.wmW === 101.3,
-  `T5 the restore: fresh load back to the BEFORE truth (${r1.overlap} / ${r1.wrapOverflowX} / wmW ${r1.wmW}) — the world unharmed`
+  /* t875 era law (the t839 rehearsal's teach, carried here): the restore's
+     BEFORE truth depends on the build — a build carrying the t871 fix
+     speaks overflow hidden (the BEFORE IS the cure); a legacy build speaks
+     the residue (visible). The geometry and the wordmark pin are era-free. */
+  fontsR && r1.overlap === 2.7 && (r1.wrapOverflowX === "hidden" || r1.wrapOverflowX === "visible") && r1.wmW === 101.3,
+  `T5 the restore: fresh load back to the BEFORE truth (${r1.overlap} / ${r1.wrapOverflowX} / wmW ${r1.wmW}) — the world unharmed${r1.wrapOverflowX === "hidden" ? " (the cured era: the fix rides this build)" : ""}`
 );
 
 /* ---------- the fifth seat (t848): the band layer on every option's clone ---------- */

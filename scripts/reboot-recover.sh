@@ -25,10 +25,14 @@
 #                     resurrection replaced this script with a newer self.
 #                     db/ and data/ are gitignored — the user's data is
 #                     immune to the reset (t285's own promise).
-#   1. ENV PIN        start.sh overwrites .env with `db/custom.db` on EVERY
-#                     boot (both branches — fresh and restore). Prisma reads
-#                     the SHELL's process env before .env, so the pin is
-#                     exported here too, not just written.
+#   1. ENV PIN        THE DB-LANE LAW, three eras: t377 pinned .env to
+#                     db/cryoflow.db; t417 taught that prisma reads the SHELL's
+#                     process env before .env, so the pin must be exported too;
+#                     t872 RULED the platform owns .env — booting custom.db is
+#                     a legal lane (both launchers became passthroughs), so
+#                     this script now RESOLVES the lane from .env instead of
+#                     rewriting it (a recovery that clobbers the platform's
+#                     .env resurrects the DB-lane war it once ended).
 #   2. DEPS           the tar's narrow .gitignore (skills/ + node_modules/)
 #                     means a fresh restore can land without the toolkit.
 #   3. SCHEMA         `prisma db push` — the tar-era schema trails src.
@@ -149,16 +153,24 @@ else
 fi
 
 # ---------------------------------------------------------------- 1. env pin
-DB_URL="file:$ROOT/db/cryoflow.db"
-PIN="DATABASE_URL=$DB_URL"   # the .env LINE (key included — grep/echo food)
-export DATABASE_URL="$DB_URL"   # prisma reads the PROCESS env before .env — t417's wound
-if [ ! -f .env ] || ! grep -qF "$PIN" .env; then
-  [ -f .env ] && cp .env .env.pre-recover
-  { grep -v '^DATABASE_URL=' .env.pre-recover 2>/dev/null || true; echo "$PIN"; } > .env
-  say "1. .env pinned to db/cryoflow.db (boot's custom.db write overwritten; prior copy in .env.pre-recover)"
+# The t872 law, implemented (this block's old self rewrote .env to cryoflow.db
+# unconditionally — the t377 guard outliving its danger into a lie, exactly
+# the disease the t872 ruling cured in the launchers; a recovery run under
+# this script must not re-open that war). Resolution order: .env's
+# DATABASE_URL (the platform's write, the t872-legal lane) → the t377
+# default. The resolved value is EXPORTED so the three readers of this
+# recovery agree on ONE world: `prisma db push` (step 3 — it heals the
+# 0-byte-lane class loudly by pushing the 8/8 schema onto whatever lane the
+# platform named), the healer's route calls (step 9), and the step-5 boot.
+ENV_URL="$(grep -oP '^DATABASE_URL=\K.*' .env 2>/dev/null | tail -1)"
+if [ -n "$ENV_URL" ]; then
+  DB_URL="$ENV_URL"
+  say "1. .env owns the lane (t872): DATABASE_URL=$DB_URL — exported, .env NOT rewritten"
 else
-  say "1. .env already pinned to db/cryoflow.db"
+  DB_URL="file:$ROOT/db/cryoflow.db"
+  say "1. .env carries no DATABASE_URL — t377 default stands: $DB_URL"
 fi
+export DATABASE_URL="$DB_URL"   # prisma reads the PROCESS env before .env — t417's wound
 
 # ------------------------------------------------------------------- 2. deps
 if [ "${REBOOT_NEEDS_DEPS:-0}" = "1" ] || [ ! -f node_modules/next/dist/bin/next ]; then
@@ -176,6 +188,60 @@ if bun run db:push >> "$LOG" 2>&1; then
   say "3. schema in place (prisma db push)"
 else
   say "3. FAILED — db:push died, read $LOG"; exit 1
+fi
+
+# ------------------------------------------------- 3.5 snapshot doctor (t1161)
+# t1160's cure rides the recovery now (the durability vein's second face):
+# an EMPTY live db (the recycle's signature — the tar ate db/, step 3 just
+# recreated an empty shell) is rebuilt from the tracked snapshot BEFORE the
+# seed door, so a born world is the TRACKED world (the twin-epoch world:
+# the completed spine + the select twin), not a 3-node starter waiting for
+# the chain to grow it. The doctor (world-snapshot.mjs doctor — READ-ONLY)
+# speaks first: LIED/DRIFTED exit 1.
+#   · on an EMPTY db the restore proceeds anyway — an old world beats no
+#     world, and the drift is named in the log, not discovered at 2am;
+#   · on a LIVING world there is NO automatic restore — the doctor's drift
+#     is the operator's word (REBOOT_SNAPSHOT_RESTORE=1 forces, the operator
+#     owns the wipe); the world rides on.
+# Re-grafted in t877: the t875∪t1184 merge took this lane-law file from the
+# local side and silently dropped the remote side's step 3.5 — the t1161
+# C4 pin caught the casualty at the next census. The doctor's restore reads
+# $DB_URL (step 1's resolution — the t872 law) like every other reader.
+# On a living, aligned world this step is one doctor line — a no-op pass.
+job_count="$(node -e "
+const {PrismaClient}=require('@prisma/client');
+const p=new PrismaClient({datasources:{db:{url:'$DB_URL'}}});
+p.job.count().then(c=>{console.log(c);return p.\$disconnect()}).catch(()=>console.log(-1));
+" 2>/dev/null || echo -1)"
+if [ "$job_count" = "0" ]; then
+  say "3.5 EMPTY world (jobs:0 — the recycle's signature) — the tracked snapshot rebuilds it (t1160's cure, one command)"
+  node scripts/world-snapshot.mjs doctor >> "$LOG" 2>&1 \
+    || say "3.5 doctor named a drift (read $LOG) — restoring anyway: an old world beats no world on an empty db"
+  if CRYOFLOW_DB_URL="$DB_URL" node scripts/world-snapshot.mjs restore >> "$LOG" 2>&1; then
+    mark_reborn snapshot-restored
+    say "3.5 world restored from fixtures/world-snapshot.json — the file half rides the chain (step 9)"
+  else
+    say "3.5 FAILED — snapshot restore died, read $LOG"; exit 1
+  fi
+elif [ "$job_count" = "-1" ]; then
+  say "3.5 job count unreadable (schema race?) — snapshot step skipped"
+else
+  say "3.5 world alive (jobs:$job_count) — snapshot doctor speaks:"
+  if node scripts/world-snapshot.mjs doctor; then
+    :
+  else
+    if [ "${REBOOT_SNAPSHOT_RESTORE:-0}" = "1" ]; then
+      say "3.5 REBOOT_SNAPSHOT_RESTORE=1 — forcing restore (the operator's word over the doctor's drift)"
+      if CRYOFLOW_DB_URL="$DB_URL" node scripts/world-snapshot.mjs restore >> "$LOG" 2>&1; then
+        mark_reborn snapshot-restored
+        say "3.5 world restored (forced) — the file half rides the chain (step 9)"
+      else
+        say "3.5 FAILED — forced restore died, read $LOG"; exit 1
+      fi
+    else
+      say "3.5 doctor RED (drift above) — NO restore on a living world; re-export when the tree is quiet (REBOOT_SNAPSHOT_RESTORE=1 forces)"
+    fi
+  fi
 fi
 
 # ----------------------------------------------------------------- 4. build

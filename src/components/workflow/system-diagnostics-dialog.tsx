@@ -23,7 +23,8 @@
  */
 
 import * as React from "react";
-import { Activity, Boxes, Cpu, HardDrive, MemoryStick, RefreshCw } from "lucide-react";
+import { isThreadComm, oomBootLedgerRising, oomBootLedgerWord, oomCadencePersistent, oomCadenceWord, oomCombatantsWord, oomInvokersWord, oomLeakWord, oomPairingsWord, oomTempoWord } from "@/lib/pressure-words";
+import { Activity, Boxes, Cpu, HardDrive, MemoryStick, RefreshCw, ShieldCheck } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import {
   Dialog,
@@ -36,14 +37,19 @@ import { Badge } from "@/components/ui/badge";
 import { cn } from "@/lib/utils";
 import { useWorkflowStore } from "@/lib/store";
 import { EngineBuildRail } from "@/components/workflow/engine-guidance";
-import type { DiagnosticsClient } from "@/lib/types";
+import type { DiagnosticsClient, WorldDurabilityClient } from "@/lib/types";
+import { formatCountFull } from "@/lib/result-counts"; // t1157 — the thousands word rides its ONE father (the locale pin lives in result-counts, the parser's own contract)
+import {
+  relativeAgeWord,
+  worldVerdictNote,
+} from "@/lib/world-durability-words"; // t1165 — the words ride their ONE birthplace (client-safe; the server reader and the presenter speak the same fathers)
 
 /* ------------------------------------------------------------------ */
 /* primitives                                                          */
 /* ------------------------------------------------------------------ */
 
 const fmtMb = (mb: number) =>
-  mb >= 1024 ? `${(mb / 1024).toFixed(2)} GB` : `${mb.toLocaleString()} MB`;
+  mb >= 1024 ? `${(mb / 1024).toFixed(2)} GB` : `${formatCountFull(mb)} MB`;
 
 /** Verdict → (dot class, label) — the rail's color grammar. */
 function verdictTone(verdict: "healthy" | "watch" | "danger") {
@@ -55,6 +61,23 @@ function verdictTone(verdict: "healthy" | "watch" | "danger") {
     case "danger":
       return { dot: "bg-danger", text: "text-danger", label: "Danger" };
   }
+}
+
+/**
+ * The durability verdict's color bucket (t1165, seven words since
+ * t1166) — the same rail grammar: FRESH runs teal, STALE/EMPTY-LIVE
+ * are the amber "watch" band (the recovery's business, not an alarm),
+ * the doctor-RED family is danger red — NO-SNAPSHOT · LIED · DRIFTED
+ * by name, MUTE-LIVE by its red flag (a blind guard is a doorbell) —
+ * and an unknown word fails safe to amber (never dressed as green).
+ */
+function durabilityTone(verdict: string, red: boolean) {
+  if (verdict === "FRESH") return { dot: "bg-running-500", text: "text-running" };
+  if (verdict === "STALE" || verdict === "EMPTY-LIVE")
+    return { dot: "bg-warning-500", text: "text-warning" };
+  if (red || verdict === "NO-SNAPSHOT" || verdict === "LIED" || verdict === "DRIFTED")
+    return { dot: "bg-danger", text: "text-danger" };
+  return { dot: "bg-warning-500", text: "text-warning" };
 }
 
 /**
@@ -187,6 +210,37 @@ export default function SystemDiagnosticsDialog({
   }, [open, diag, loading, fetchDiag]);
 
   const memory = diag?.memory ?? null;
+  // t879 — the OOM war's ledger (kernel ring + self VmRSS); null = the ring was not ours to read
+  const pressure = diag?.pressure ?? null;
+  const tempo = pressure ? oomTempoWord(pressure.oomKills ?? null, pressure.uptimeHours ?? null) : null;
+  // t881 — the combatants word rides the ONE birthplace; the row renders it
+  // verbatim (mono) only when the histogram has someone to name
+  const combatants = pressure?.victims?.length ? oomCombatantsWord(pressure.victims) : null;
+  // t882 — the rope's holders + the leak signature + the thread-dialect note;
+  // all three words ride the ONE client-safe birthplace, the row renders them
+  // verbatim (the same clause the AI presenter's locator line composes)
+  const invokers = pressure?.invokers?.length ? oomInvokersWord(pressure.invokers) : null;
+  const leak = pressure?.trend ? oomLeakWord(pressure.trend) : null;
+  // t883 — the pairings word rides the ONE birthplace like its siblings
+  const pairings = pressure?.pairings?.length ? oomPairingsWord(pressure.pairings) : null;
+  // t884 — the boot ledger's word + its rising verdict (the tone reads the
+  // SAME predicate the word does — ONE birthplace for the verdict and its color)
+  const bootWord = pressure?.bootLedger ? oomBootLedgerWord(pressure.bootLedger) : null;
+  const bootRising = pressure?.bootLedger ? oomBootLedgerRising(pressure.bootLedger) : false;
+  // t885 — the rope's cadence word: the ledger's cross-boot question (who
+  // DROVE the war, boot over boot). The row's tone reads the SAME
+  // persistence predicate the word does — ONE birthplace for the verdict
+  // and its color (the t884 two-mouths shape).
+  const cadenceWord = pressure?.bootLedger ? oomCadenceWord(pressure.bootLedger, pressure.oomKills ?? null) : null;
+  const cadencePersistent = pressure?.bootLedger ? oomCadencePersistent(pressure.bootLedger) : false;
+  const threadDialect =
+    pressure?.lastVictim && isThreadComm(pressure.lastVictim.comm)
+      ? pressure.lastVictim.comm
+      : (pressure?.victims?.find((v) => isThreadComm(v.comm))?.comm ?? null);
+  const durability: WorldDurabilityClient | null = diag?.durability ?? null;
+  const durOk = durability?.ok === true ? durability : null;
+  const durTone = durOk ? durabilityTone(durOk.verdict, durOk.red) : null;
+  const durAge = durOk ? relativeAgeWord(durOk.exportedAt) : null;
   const tone = memory ? verdictTone(memory.verdict) : null;
   const laneMax = memory ? Math.max(memory.memTotalMb, 1) : 1;
   const guardAvailablePct = memory ? (2600 / laneMax) * 100 : null;
@@ -229,7 +283,7 @@ export default function SystemDiagnosticsDialog({
         <div
           tabIndex={0}
           role="region"
-          aria-label="System diagnostics readings — memory lanes, engine, disk, world census"
+          aria-label="System diagnostics readings — memory lanes, engine, disk, world durability, world census"
           className="min-h-0 flex-1 space-y-3 overflow-y-auto px-6 pb-6 pt-4 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-primary/50"
         >
           {/* ---- memory lanes ------------------------------------ */}
@@ -274,6 +328,117 @@ export default function SystemDiagnosticsDialog({
                   Legend: the dev watchdog recycles next-server at 2600MB RSS — that line polices one
                   process, not the box (t524), which is why it is not drawn on these bars.
                 </p>
+
+                {/* ---- t879: the OOM war's ledger (kernel ring) ------ */}
+                <div
+                  className={cn(
+                    "rounded-md border px-2.5 py-2 text-[11px] leading-relaxed [font-variant-numeric:tabular-nums]",
+                    pressure && pressure.oomKills != null && pressure.oomKills > 0
+                      ? "border-danger-500/40 bg-danger-500/5"
+                      : "border-border/60",
+                  )}
+                  data-testid="diag-pressure">
+                  {pressure && pressure.oomKills != null && pressure.oomKills > 0 ? (
+                    <>
+                      <p className="text-foreground/80">
+                        <span className="font-semibold text-danger">{pressure.oomKills} OOM kill{pressure.oomKills === 1 ? "" : "s"}</span> this boot — the last victim{" "}
+                        <span className="font-mono">
+                          {pressure.lastVictim
+                            ? `${pressure.lastVictim.comm} at ${fmtMb(pressure.lastVictim.rssMb)}`
+                            : "unnamed"}
+                        </span>
+                        {pressure.lastInvoker ? (
+                          <>
+                            , invoked by <span className="font-mono">{pressure.lastInvoker}</span>
+                          </>
+                        ) : null}
+                        {tempo ? (<> — <span className="font-semibold text-danger">{tempo}</span></>) : null}
+                        .{pressure.selfRssMb != null ? (
+                          <>
+                            {" "}This server parks at <span className="font-mono">{fmtMb(pressure.selfRssMb)}</span>.
+                          </>
+                        ) : null}
+                      </p>
+                      {combatants ? (
+                        <p
+                          className="font-mono text-[10px] text-foreground/70"
+                          data-testid="diag-combatants">
+                          <span className="font-sans text-muted-foreground">The war's combatants: </span>
+                          {combatants}
+                        </p>
+                      ) : null}
+                      {invokers ? (
+                        <p
+                          className="font-mono text-[10px] text-foreground/70"
+                          data-testid="diag-invokers">
+                          <span className="font-sans text-muted-foreground">The rope's holders: </span>
+                          {invokers}
+                        </p>
+                      ) : null}
+                      {pairings ? (
+                        <p
+                          className="font-mono text-[10px] text-foreground/70"
+                          data-testid="diag-pairings">
+                          <span className="font-sans text-muted-foreground">The rope's pairings: </span>
+                          {pairings}
+                        </p>
+                      ) : null}
+                      {leak ? (
+                        <p
+                          className="font-mono text-[10px] font-medium text-danger"
+                          data-testid="diag-trend">
+                          <span className="font-sans font-normal text-muted-foreground">The whale's curve: </span>
+                          {leak}
+                        </p>
+                      ) : null}
+                      {bootWord ? (
+                        <p
+                          className={cn(
+                            "font-mono text-[10px]",
+                            bootRising ? "font-medium text-danger" : "text-foreground/70",
+                          )}
+                          data-testid="diag-boot-ledger">
+                          <span className="font-sans text-muted-foreground">The whale's boots: </span>
+                          {bootWord}
+                        </p>
+                      ) : null}
+                      {cadenceWord ? (
+                        <p
+                          className={cn(
+                            "font-mono text-[10px] [font-variant-numeric:tabular-nums]",
+                            cadencePersistent ? "font-medium text-danger" : "text-foreground/70",
+                          )}
+                          data-testid="diag-cadence">
+                          <span className="font-sans text-muted-foreground">The rope's cadence: </span>
+                          {cadenceWord}
+                        </p>
+                      ) : null}
+                      {threadDialect ? (
+                        <p
+                          className="text-[10px] leading-snug text-muted-foreground"
+                          data-testid="diag-thread-note">
+                          <span className="font-mono">{threadDialect}</span> wears a thread's title, not a
+                          process name — the kernel kills a task-group and names the task it chose. Our own
+                          lane's main thread wears <span className="font-mono">next-server (v1</span>, so this
+                          death belongs to the browser, not the pipeline.
+                        </p>
+                      ) : null}
+                    </>
+                  ) : pressure && pressure.oomKills != null ? (
+                    <p className="text-muted-foreground">
+                      No OOM kill in the kernel ring this boot.
+                      {pressure.selfRssMb != null ? (
+                        <>
+                          {" "}This server parks at <span className="font-mono">{fmtMb(pressure.selfRssMb)}</span>.
+                        </>
+                      ) : null}
+                    </p>
+                  ) : (
+                    <p className="text-muted-foreground">
+                      The kernel ring was not ours to read — the OOM ledger is unknown.
+                    </p>
+                  )}
+                </div>
               </div>
             ) : (
               <HonestEmpty what="Memory vitals" />
@@ -348,6 +513,62 @@ export default function SystemDiagnosticsDialog({
             )}
           </SectionCard>
 
+          {/* ---- world durability (t1165) ------------------------ */}
+          <SectionCard
+            testid="diag-durability"
+            icon={<ShieldCheck />}
+            title="World durability"
+            caption="the probe's verdict"
+          >
+            {durOk ? (
+              <div className="space-y-2" data-testid="diag-durability-verdict">
+                <div className="flex items-center gap-2">
+                  <span className={cn("size-2 rounded-full", durTone?.dot)} aria-hidden="true" />
+                  <span className={cn("text-xs font-semibold", durTone?.text)}>
+                    {durOk.verdict}
+                  </span>
+                  {durOk.red && (
+                    <Badge variant="outline" className="px-1.5 py-0 text-[9px] uppercase">
+                      doctor-RED
+                    </Badge>
+                  )}
+                  <span
+                    className="ml-auto font-mono text-[10px] tabular-nums text-muted-foreground"
+                  >
+                    snapshot {durOk.snapshotJobs ?? "—"} · live {durOk.liveJobs ?? "—"}
+                  </span>
+                </div>
+                {(durOk.snapshotHead || durOk.treeHead) && (
+                  <p
+                    className="font-mono text-[10px] text-muted-foreground"
+                    data-testid="diag-durability-heads"
+                  >
+                    snapshot head {durOk.snapshotHead ?? "—"} → tree head {durOk.treeHead ?? "—"}
+                  </p>
+                )}
+                {durAge && durOk.exportedAt && (
+                  <p className="text-[10px] text-muted-foreground">
+                    exported {durAge} ({new Date(durOk.exportedAt).toLocaleTimeString()}) · probed{" "}
+                    {relativeAgeWord(durOk.probedAt) ?? "just now"}
+                  </p>
+                )}
+                <p className="rounded-md bg-muted/60 px-2.5 py-2 text-[11px] leading-relaxed text-foreground/80">
+                  {worldVerdictNote(durOk.verdict)}
+                </p>
+              </div>
+            ) : durability?.ok === false ? (
+              <p
+                data-testid="diag-durability-mute"
+                className="rounded-md bg-muted/50 px-2.5 py-2 text-xs text-muted-foreground"
+              >
+                The probe instrument is silent on this lane: {durability.why} — the card says so
+                instead of inventing a verdict.
+              </p>
+            ) : (
+              <HonestEmpty what="World durability" />
+            )}
+          </SectionCard>
+
           {/* ---- build provenance + census ------------------------ */}
           <SectionCard
             testid="diag-world"
@@ -388,7 +609,7 @@ export default function SystemDiagnosticsDialog({
                       className="rounded-md border bg-background px-2 py-1.5 text-center"
                     >
                       <p className="font-mono text-base font-semibold tabular-nums leading-tight text-foreground">
-                        {n.toLocaleString()}
+                        {formatCountFull(n)}
                       </p>
                       <p className="text-[9px] uppercase tracking-wide text-muted-foreground">
                         {label}
@@ -413,7 +634,7 @@ export default function SystemDiagnosticsDialog({
               className="h-7 gap-1.5 text-xs"
               onClick={() => void fetchDiag()}
               disabled={loading}
-              aria-label="Refresh diagnostics"
+              aria-label={loading ? "Reading the diagnostics…" : "Refresh diagnostics"}
             >
               <RefreshCw className={cn("size-3", loading && "animate-spin")} aria-hidden="true" />
               {loading ? "Reading…" : "Refresh"}

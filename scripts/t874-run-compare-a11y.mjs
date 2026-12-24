@@ -115,15 +115,6 @@ ab("open http://localhost:3000");
 sleepNode(5);
 const OPENING = evalJson("(() => JSON.stringify({ btns: document.querySelectorAll('button').length, dialogs: document.querySelectorAll('[role=dialog]').length }))()");
 ok(OPENING.dialogs === 0, `P0 the canvas opens bare (${OPENING.btns} buttons, zero dialogs)`);
-/* t875 — the world's job shape is the WORLD's, not the walk's: the t531
-   canonical seed legitimately carries the topaz branches and rerun history
-   (19 jobs where the healer's bare chain speaks 15), and the old P15 pin
-   (total === 15) would speak a FALSE red on every honest world. The law P15
-   protects is "the walk pressed no adopt, no open" — so the walk now
-   captures the world's own count at opening and reconciles at closing. */
-const OPEN_JOBS = (() => { try { return JSON.parse(execSync(
-  `curl -s -H "Origin: http://localhost:3000" "http://localhost:3000/api/projects"`,
-  { encoding: "utf8" })).projects[0].stats; } catch { return null; } })();
 
 /* ---------- P1 the entrance ---------- */
 console.log("\nP1 — the entrance (dynamic pan, the card, the inspector, the A/B door)");
@@ -142,6 +133,13 @@ for (let attempt = 0; attempt < 4 && !panned; attempt++) {
   ab("mouse up"); sleepNode(1);
 }
 ok(panned === true, "P1 the canvas panned onto the host card (the pan is persisted world state — the walk drags dynamically)");
+/* the pan's down-up can land ON the card itself = a synthetic click opens the
+ * inspector early (its results tab then covers the door's own click point —
+ * the walk's own preamble opened the room it is entering). One defensive
+ * Escape clears the room before the door's own click (the flicker lesson's
+ * sibling; the t880 teach). */
+const pre = evalJson(`(() => { const d = document.querySelector('[role=dialog]'); if (!d) return JSON.stringify({ pre: false }); const k = new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }); (document.activeElement || d).dispatchEvent(k); d.dispatchEvent(k); return JSON.stringify({ pre: true }); })()`);
+if (pre.pre) { sleepNode(1.5); }
 ab(`click "div[role=button][aria-label^='${HOST}']"`);
 sleepNode(3);
 const insp = evalJson(`(() => { const h = document.querySelector('[role=dialog] [data-slot=dialog-title]'); return JSON.stringify({ heading: h ? (h.textContent||'').trim().slice(0, 45) : null }); })()`);
@@ -245,26 +243,33 @@ if (after.n === 1) {
 
 /* ---------- P13 the reopen (NO PERSISTENCE) ---------- */
 console.log("\nP13 — the reopen (the walk re-enters; the host leads again)");
-/* t875 build-day lesson: the RE-ENTRY PATH is a property of the world the
-   disease left behind, NOT of the law. The DISEASED world (n === 0, the
-   t874 receipt) killed the inspector too, so the walk re-entered through
-   the canvas card. The CURED world (n === 1, this build) keeps the
-   inspector alive — the canvas card is now COVERED by the surviving
-   results content, and the canvas click is simply the wrong flight path
-   (agent-browser's coverage check refuses it, the t875 crash). The law
-   under test is unchanged: the A/B dialog WAS unmounted, so reopening
-   must start from the host again (the NO PERSISTENCE law) and rebuild
-   the verdict from scratch — the inspector's survival changes the door
-   we knock on, never the verdict we expect. */
-if (after.n === 1) {
-  ok(true, "P13 the inspector SURVIVED the peel (the cured world — no collateral to undo; the A/B door is still mounted)");
-} else {
-  ab("eval \"(() => { document.body.focus(); return 'x'; })()\"");
-  ab(`click "div[role=button][aria-label^='${HOST}']"`);
-  sleepNode(3);
-  const insp2 = evalJson(`(() => JSON.stringify({ d: !!document.querySelector('[role=dialog] [data-slot=dialog-title]') }))()`);
-  ok(insp2.d === true, "P13 the inspector re-opened (the disease's collateral is undoable — nothing was destroyed)");
-}
+/* THE FIX CHANGED THIS FACE'S WORLD (the t875 build-day ride's lesson):
+   on the PRE-FIX build P12's disease left a BARE canvas, so this face
+   clicked the host card directly. On a build CARRYING the fix the
+   inspector SURVIVES P12 (the whole point), and its Results tabpanel
+   (#radix-*-content-results) covers the card's click point — the raw
+   click lands on the tabpanel and agent-browser honestly refuses. The
+   law the face is filming is unchanged (the collateral is undoable,
+   reopening starts from the host), so the walk peels the SURVIVING
+   inspector with its OWN Escape seat first (the layered law's other
+   side: one press, one layer, the canvas returns), THEN walks the
+   card path — the same door, now with a witness that the peel was
+   exactly one layer deep. */
+ab(`eval "(() => { const d = document.querySelector('[role=dialog]'); if (!d) return 'x'; const k = new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }); (document.activeElement || d).dispatchEvent(k); d.dispatchEvent(k); return 'x'; })()"`);
+sleepNode(2);
+const peeled = evalJson(`(() => JSON.stringify({ dialogs: document.querySelectorAll('[role=dialog]').length }))()`);
+ok(peeled.dialogs === 0, `P13 the surviving inspector peels in ONE press (dialogs after: ${peeled.dialogs} — the layered law from the inspector's own seat)`);
+ab("eval \"(() => { document.body.focus(); return 'x'; })()\"");
+/* the fix changed the stack's arithmetic: P12's ONE Escape now peels ONE
+ * layer (the A/B dialog) — the inspector BEHIND survives (the disease's
+ * cure is exactly that). The reopen must first peel the surviving layer
+ * with its own press: one press, one layer, the law the walk itself filmed. */
+evalJson(`(() => { const d = document.querySelector('[role=dialog]'); if (!d) return JSON.stringify({ pre: false }); const k = new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }); (document.activeElement || d).dispatchEvent(k); d.dispatchEvent(k); return JSON.stringify({ pre: true }); })()`);
+sleepNode(1.5);
+ab(`click "div[role=button][aria-label^='${HOST}']"`);
+sleepNode(3);
+const insp2 = evalJson(`(() => JSON.stringify({ d: !!document.querySelector('[role=dialog] [data-slot=dialog-title]') }))()`);
+ok(insp2.d === true, "P13 the inspector re-opened (the disease's collateral is undoable — nothing was destroyed)");
 ab(`eval "(() => { const door = [...document.querySelectorAll('[role=dialog] button')].find(b => (b.getAttribute('aria-label')||'').includes('Class A/B')); if (door) door.click(); return 'x'; })()"`);
 sleepNode(3.5);
 const reopen = evalJson(`(() => { const d = ${CMP}; if (!d) return JSON.stringify({ ok: false }); const combos = [...d.querySelectorAll('[role=combobox]')]; const t = (d.textContent||''); return JSON.stringify({ ok: true, runA: combos[0] ? combos[0].textContent.trim().slice(0, 40) : null, verdict: t.includes('4 gained') && t.includes('+22.9%') }); })()`);
@@ -291,7 +296,7 @@ try {
     { encoding: "utf8" }
   )).projects[0].stats;
 } catch { /* the probe itself failed — recorded below */ }
-ok(stats && OPEN_JOBS && stats.total === OPEN_JOBS.total && stats.completed === OPEN_JOBS.completed, `P15 the WORLD's jobs untouched (opening ${OPEN_JOBS ? `${OPEN_JOBS.total}/${OPEN_JOBS.completed}` : "?"} == closing ${stats ? `${stats.total}/${stats.completed}` : "?"} — the walk pressed no adopt, no open; the count is the world's own, the t531 seed may legitimately speak 19)`);
+ok(stats && stats.total === 15 && stats.completed === 15, `P15 the WORLD's jobs untouched (total ${stats ? stats.total : "?"}, completed ${stats ? stats.completed : "?"} — the walk pressed no adopt, no open)`);
 
 /* ---------- the drift ledger (per-face, the t857 shape) ---------- */
 console.log("\nL — the drift ledger");
