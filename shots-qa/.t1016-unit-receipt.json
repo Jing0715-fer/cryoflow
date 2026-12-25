@@ -3,7 +3,7 @@
   "verdict": "GREEN",
   "pass": 48,
   "fail": 0,
-  "at": "2026-12-24T17:02:09.037Z",
+  "at": "2026-12-25T16:17:52.635Z",
   "bands": [
     "M mirror",
     "L lifted oracle + projection",

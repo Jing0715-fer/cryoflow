@@ -3,7 +3,7 @@
   "verdict": "GREEN",
   "pass": 25,
   "fail": 0,
-  "at": "2026-12-24T17:01:52.479Z",
+  "at": "2026-12-25T16:17:32.613Z",
   "bands": [
     "F the guard at source",
     "L the decision arithmetic live"
