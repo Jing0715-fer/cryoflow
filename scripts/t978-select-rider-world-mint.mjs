@@ -52,6 +52,7 @@
 import { execSync, spawnSync } from "node:child_process";
 import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import path from "node:path";
+import { editEngineState } from "./t348-lib.mjs";
 
 const BASE = process.env.MINT_BASE ?? "http://localhost:3000";
 const ORIGIN = `-H "Origin: ${BASE}"`;
@@ -246,11 +247,9 @@ const writeRunRecord = (jobId, type, workdir, result) => {
     exitCode: 0,
     result,
   };
-  const runs = JSON.parse(readFileSync(STATE_FILE, "utf8"));
-  runs[jobId] = record;
-  const tmp = `${STATE_FILE}.t978.tmp`;
-  writeFileSync(tmp, JSON.stringify(runs, null, 2));
-  execSync(`mv "${tmp}" "${STATE_FILE}"`); // rename defeats the half-written read (the t963 lesson)
+  // rides the father (t901 batch): set intent re-applied on a fresh read,
+  // the rename atomic (the t963 lesson inherited from the father)
+  editEngineState((runs) => { runs[jobId] = record; });
   return record;
 };
 
@@ -520,19 +519,15 @@ if (process.argv[2] === "remove") {
     const gone = !d.error || /not found/i.test(String(d.error));
     ok(`${label} deleted (the hard door)`, gone, JSON.stringify(d).slice(0, 80));
   }
-  // the run records
+  // the run records (the father's delete intent, t901 batch)
   try {
-    const runs = JSON.parse(readFileSync(STATE_FILE, "utf8"));
     let touched = false;
-    for (const id of [m.a?.id, m.b?.id]) {
-      if (id && runs[id]) { delete runs[id]; touched = true; }
-    }
-    if (touched) {
-      const tmp = `${STATE_FILE}.t978.tmp`;
-      writeFileSync(tmp, JSON.stringify(runs, null, 2));
-      execSync(`mv "${tmp}" "${STATE_FILE}"`);
-      console.log("  run records removed");
-    }
+    editEngineState((runs) => {
+      for (const id of [m.a?.id, m.b?.id]) {
+        if (id && runs[id]) { delete runs[id]; touched = true; }
+      }
+    });
+    if (touched) console.log("  run records removed");
   } catch {}
   // the workdirs
   for (const wd of [m.a?.workdir, m.b?.workdir]) {

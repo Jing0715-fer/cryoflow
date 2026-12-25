@@ -7,7 +7,7 @@
  * accounting) for the reset/delete residue analysis.
  */
 import { spawnSync } from "node:child_process";
-import { existsSync, readFileSync, readdirSync, statSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, readFileSync, readdirSync, renameSync, statSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { installOriginDoor } from "./lib/qa-origin.mjs";
@@ -190,7 +190,14 @@ export function editEngineState(mutate) {
     if (op.op === "set") fresh[k] = op.value;
     else delete fresh[k];
   }
-  writeFileSync(`${ROOT}/data/engine-state.json`, JSON.stringify(fresh, null, 2));
+  // the t963 lesson rides the father (t901): the write lands on a temp file
+  // and RENAMES into place — a concurrent reader can never observe a
+  // half-written ledger. Every rider inherits the atomic swap for free.
+  const statePath = `${ROOT}/data/engine-state.json`;
+  const tmpWrite = `${statePath}.merge-tmp`;
+  mkdirSync(path.dirname(statePath), { recursive: true });
+  writeFileSync(tmpWrite, JSON.stringify(fresh, null, 2));
+  renameSync(tmpWrite, statePath);
   return fresh;
 }
 

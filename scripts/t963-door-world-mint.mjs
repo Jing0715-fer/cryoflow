@@ -42,6 +42,7 @@
 import { execSync, spawnSync } from "node:child_process";
 import { existsSync, mkdirSync, readFileSync, rmSync, statSync, writeFileSync } from "node:fs";
 import path from "node:path";
+import { editEngineState } from "./t348-lib.mjs";
 
 const BASE = process.env.MINT_BASE ?? "http://localhost:3000";
 const ORIGIN = `-H "Origin: ${BASE}"`;
@@ -137,14 +138,10 @@ const writeRunRecord = (jobId, workdir) => {
       note: "the t963 door-world mint: the ledger's finalize product, written honest so the deep-band door has a world to mount in",
     },
   };
-  const raw = readFileSync(STATE_FILE, "utf8");
-  const runs = JSON.parse(raw);
-  runs[jobId] = record;
-  const tmp = `${STATE_FILE}.t963.tmp`;
-  writeFileSync(tmp, JSON.stringify(runs, null, 2));
-  // rename defeats the reader's half-written read; the server's mtime/size
-  // cache key re-reads on the next poll
-  execSync(`mv "${tmp}" "${STATE_FILE}"`);
+  // rides the father (t901 batch): set intent re-applied on a fresh read;
+  // the father's atomic rename keeps the mtime/size cache-key law alive
+  // (a new inode at every write — the server re-reads on the next poll).
+  editEngineState((runs) => { runs[jobId] = record; });
   return record;
 };
 

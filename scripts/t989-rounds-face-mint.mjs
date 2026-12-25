@@ -23,6 +23,7 @@
 import { execSync } from "node:child_process";
 import { existsSync, rmSync } from "node:fs";
 import path from "node:path";
+import { editEngineState } from "./t348-lib.mjs";
 
 const BASE = process.env.MINT_BASE ?? "http://localhost:3000";
 const ORIGIN = `-H "Origin: ${BASE}"`;
@@ -144,17 +145,10 @@ if (stage === "remove") {
   // sweep whatever the walk left: the run record + the workdir (the
   // crafted rounds die with it)
   try {
-    const fs = await import("node:fs");
     if (job?.id) {
-      const raw = fs.readFileSync(STATE_FILE, "utf8");
-      const runs = JSON.parse(raw);
-      if (runs[job.id]) {
-        delete runs[job.id];
-        const tmp = `${STATE_FILE}.t989.tmp`;
-        fs.writeFileSync(tmp, JSON.stringify(runs, null, 2));
-        execSync(`mv "${tmp}" "${STATE_FILE}"`);
-        console.log(`  run record removed: ${job.id}`);
-      }
+      let removed = false;
+      editEngineState((runs) => { if (runs[job.id]) { delete runs[job.id]; removed = true; } });
+      if (removed) console.log(`  run record removed: ${job.id}`);
       const wd = workdirOf(job.id);
       if (existsSync(wd)) {
         rmSync(wd, { recursive: true, force: true });

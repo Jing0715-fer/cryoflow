@@ -31,7 +31,7 @@ const ok = (name, cond, detail = "") => {
 };
 const src = (f) => readFileSync(new URL(`./${f}`, import.meta.url), "utf8");
 
-// A. the migrated eight import the father
+// A. the migrated eight import the father — joined by the t901 mint nine
 const migrated = [
   "t294-resume-forget.mjs",
   "t295-resume-panorama.mjs",
@@ -41,9 +41,19 @@ const migrated = [
   "t626-outputs-ledger-live-fire.mjs",
   "t119-e2e.mjs",
   "t987-idle-job-mint.mjs",
+  // the t901 batch (the mint family's copied read→tmp+mv whole-write retired)
+  "t963-door-world-mint.mjs",
+  "t966-peek-stress-mint.mjs",
+  "t970-failed-face-mint.mjs",
+  "t972-negative-face-mint.mjs",
+  "t976-cancelled-face-mint.mjs",
+  "t978-select-rider-world-mint.mjs",
+  "t988-continue-face-mint.mjs",
+  "t989-rounds-face-mint.mjs",
+  "t995-custom-error-mint.mjs",
 ];
 ok("a", migrated.every((f) => src(f).includes('from "./t348-lib.mjs"')),
-  "the migrated eight import editEngineState (the ONE father)");
+  "the migrated seventeen import editEngineState (the ONE father)");
 
 // B. the old shapes are dead
 const oldRunsWrap = /raw\.runs \? \{ \.\.\.raw, runs \} : runs/;
@@ -53,18 +63,34 @@ ok("b2", !/writeFileSync\(ENGINE_STATE, JSON\.stringify\(state/.test(src("t119-e
   "the t119 seed no longer writes the file wholesale");
 ok("b3", !/fs\.writeFileSync\(tmp/.test(src("t987-idle-job-mint.mjs")),
   "the t987 cleanup no longer tmp+mv writes the file wholesale");
+// b4 — the t901 mint nine: the COPIED tmp+mv whole-write is dead there too
+const mintNine = migrated.filter((f) => /^t9(63|66|70|72|76|78|88|89|95)/.test(f));
+ok("b4", mintNine.length === 9 && mintNine.every((f) =>
+    !/mv `\$\{tmp\}` `\$\{STATE_FILE\}`/.test(src(f)) && !/STATE_FILE\.t9\d+\.tmp/.test(src(f))),
+  "the mint nine's copied tmp+mv whole-write is dead (the father's intent merge replaced it)");
+// b5 — the father itself now writes through tmp+renameSync (the t963 atomic
+// lesson INHERITED by every rider, not copied per seat)
+ok("b5", /renameSync\(tmpWrite, statePath\)/.test(src("t348-lib.mjs")),
+  "the father's write lands via tmp+renameSync — no reader sees a half-written ledger");
 
 // C. the restore-by-design writes still stand (exempt, named)
 ok("c1", /writeFileSync\(STATE_FILE, snap0\)/.test(src("t623-stop-receipt-live-fire.mjs")),
   "the t623 pre-suite restore still stands (rollback by contract, not by neglect)");
 ok("c2", /snapshot|snap0|restore/i.test(src("t294-resume-forget.mjs").slice(0, 3000)),
   "the t294 snapshot/craft/restore doctrine is still named in its header");
+// c3 — the write-and-dissolve walks are EXEMPT BY NAME: t989's walk and
+// t990 back up the pre-state and RESTORE it after the walk (rollback by
+// contract). An over-eager sweep must never "cure" a rollback into a no-op.
+const walks = ["t989-rounds-face-walk.mjs", "t990-archived-face-walk.mjs"];
+ok("c3", walks.every((f) => !src(f).includes('from "./t348-lib.mjs"')
+    && /writeFileSync\(/.test(src(f))),
+  "the write-and-dissolve walks stand exempt — rollback by contract, not neglect");
 
 // D. the reach is monotonic (a floor, the tail rides the next windows)
 const reach = readdirSync(new URL("./", import.meta.url))
   .filter((f) => f.endsWith(".mjs") && src(f).includes('editEngineState } from "./t348-lib.mjs"')
     || f.endsWith(".mjs") && src(f).includes('editEngineState, readEngineState } from "./t348-lib.mjs"'));
-const REACH_FLOOR = 10;
+const REACH_FLOOR = 19;
 ok("d", reach.length >= REACH_FLOOR,
   `the reach: ${reach.length} scripts ride the father (floor ${REACH_FLOOR}) — monotonic`);
 

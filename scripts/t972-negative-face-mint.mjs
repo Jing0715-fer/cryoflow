@@ -34,6 +34,7 @@
 import { execSync, spawnSync } from "node:child_process";
 import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import path from "node:path";
+import { editEngineState } from "./t348-lib.mjs";
 
 const BASE = process.env.MINT_BASE ?? "http://localhost:3000";
 const ORIGIN = `-H "Origin: ${BASE}"`;
@@ -192,13 +193,9 @@ const writeRunRecord = (jobId, workdir) => {
     exitCode: 143,
     result: RESULT_SENTENCE,
   };
-  const raw = readFileSync(STATE_FILE, "utf8");
-  const runs = JSON.parse(raw);
-  runs[jobId] = record;
-  const tmp = `${STATE_FILE}.t972.tmp`;
-  writeFileSync(tmp, JSON.stringify(runs, null, 2));
-  // rename defeats the reader's half-written read (the t963 lesson)
-  execSync(`mv "${tmp}" "${STATE_FILE}"`);
+  // rides the father (t901 batch): set intent re-applied on a fresh read,
+  // the rename atomic (the t963 lesson inherited from the father)
+  editEngineState((runs) => { runs[jobId] = record; });
   return record;
 };
 
@@ -330,15 +327,11 @@ if (process.argv[2] === "remove") {
     console.log("(no negative face — nothing to remove)");
   }
   try {
-    const raw = readFileSync(STATE_FILE, "utf8");
-    const runs = JSON.parse(raw);
-    if (job?.id && runs[job?.id]) {
-      delete runs[job.id];
-      const tmp = `${STATE_FILE}.t972.tmp`;
-      writeFileSync(tmp, JSON.stringify(runs, null, 2));
-      execSync(`mv "${tmp}" "${STATE_FILE}"`);
-      console.log("run record removed");
-    }
+    let removed = false;
+    editEngineState((runs) => {
+      if (job?.id && runs[job?.id]) { delete runs[job.id]; removed = true; }
+    });
+    if (removed) console.log("run record removed");
   } catch {}
   if (job?.id) {
     try { rmSync(workdirOf(job.id), { recursive: true, force: true }); console.log("workdir removed"); } catch {}
