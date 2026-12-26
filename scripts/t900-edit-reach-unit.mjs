@@ -32,7 +32,17 @@ const ok = (name, cond, detail = "") => {
 const src = (f) => readFileSync(new URL(`./${f}`, import.meta.url), "utf8");
 
 // A. the migrated eight import the father — joined by the t901 mint nine
+//     and the t902 batch two (the t3xx sbatch family + t540 + diag-t626-leg:
+//     the copied read→whole-write helper retired, the set-intent merge rides
+//     the ONE father; the audit's oldest clump closed)
 const migrated = [
+  "t299-slurm-sacct.mjs",
+  "t304-sbatch-dependency.mjs",
+  "t306-sbatch-array.mjs",
+  "t307-sbatch-array-extract-pick.mjs",
+  "t308-array-downstream.mjs",
+  "t540-race-gate-live-fire.mjs",
+  "diag-t626-leg.mjs",
   "t294-resume-forget.mjs",
   "t295-resume-panorama.mjs",
   "t623-stop-receipt-live-fire.mjs",
@@ -85,12 +95,19 @@ const walks = ["t989-rounds-face-walk.mjs", "t990-archived-face-walk.mjs"];
 ok("c3", walks.every((f) => !src(f).includes('from "./t348-lib.mjs"')
     && /writeFileSync\(/.test(src(f))),
   "the write-and-dissolve walks stand exempt — rollback by contract, not neglect");
+// c4 — the t902 batch's helper-riding restore is ALSO by contract: t304's
+// finally restores through writeStateRuns (set-intent), and the API sweep
+// right after it (DELETE jobs → clearRunRecord) carries the removals the
+// set-intent alone cannot express. Named so an over-eager sweep cannot
+// read it as an un-migrated whole-write survivor.
+ok("c4", /writeStateRuns\(JSON\.parse\(snap0\)\.runs \?\? JSON\.parse\(snap0\)\)/.test(src("t304-sbatch-dependency.mjs")),
+  "the t304 rollback rides the helper by contract (the API sweep carries the removals)");
 
 // D. the reach is monotonic (a floor, the tail rides the next windows)
 const reach = readdirSync(new URL("./", import.meta.url))
   .filter((f) => f.endsWith(".mjs") && src(f).includes('editEngineState } from "./t348-lib.mjs"')
     || f.endsWith(".mjs") && src(f).includes('editEngineState, readEngineState } from "./t348-lib.mjs"'));
-const REACH_FLOOR = 19;
+const REACH_FLOOR = 26;
 ok("d", reach.length >= REACH_FLOOR,
   `the reach: ${reach.length} scripts ride the father (floor ${REACH_FLOOR}) — monotonic`);
 

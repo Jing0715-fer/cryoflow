@@ -4,6 +4,7 @@
 import { PrismaClient } from "@prisma/client";
 import { execFileSync } from "node:child_process";
 import { readFileSync, writeFileSync, rmSync, mkdirSync } from "node:fs";
+import { editEngineState } from "./t348-lib.mjs";
 
 const ROOT = "/home/z/my-project";
 const BASE = "http://localhost:3000";
@@ -23,8 +24,12 @@ const stateRuns = () => {
   try { const s = JSON.parse(readFileSync(STATE_FILE, "utf8")); return s.runs ?? s; } catch { return {}; }
 };
 const writeStateRuns = (runs) => {
-  const raw = JSON.parse(readFileSync(STATE_FILE, "utf8"));
-  writeFileSync(STATE_FILE, JSON.stringify(raw.runs ? { ...raw, runs } : runs, null, 2));
+  // t902 reach migration: the whole-file write became the merge-write
+  // cure's own set intent — the fresh-read re-apply preserves any record
+  // another writer lands mid-span (the t899 primitive at the seat).
+  editEngineState((st) => {
+    for (const [k, v] of Object.entries(runs)) st[k] = v;
+  });
 };
 const envUrl = readFileSync(`${ROOT}/.env`, "utf8").match(/^DATABASE_URL=(.+)$/m)?.[1]?.trim();
 const db = new PrismaClient({ datasources: { db: { url: envUrl ?? `file:${ROOT}/db/cryoflow.db` } } });

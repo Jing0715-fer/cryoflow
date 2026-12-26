@@ -478,6 +478,28 @@ while true; do
   # a liveness probe must never be the canvas whale's feeder.
   if curl -s -o /dev/null --max-time 3 http://localhost:3000/api/projects; then
     silent_since=""
+    # t902 — THE FILE-HARVEST REPAIR ARM (the t1174/t1177 war's third verse).
+    # The platform's disk-pressure cleaner unlinks node_modules entries WHILE
+    # the lane runs (live witness t902: immer + lightningcss-linux-x64-musl
+    # eaten mid-boot, 641/643) — the death is not a kill, it is an unlink
+    # from under the runner, and the next compile that needs an eaten file
+    # dies MODULE_NOT_FOUND. The boot-time restore cannot see this (the tree
+    # is whole at boot; the harvest comes later). The repair rides the
+    # HEALTHY branch: count the tree's surface against the store, re-link
+    # ADDITIVELY whichever side is thinner (cp -al never removes — the
+    # running server's open files stay open, the eaten names return; the
+    # store tracks the fatter side so a fresh install joins it). ~free when
+    # whole (two ls|wc per tick); ~1.2s when thin (metadata-only hardlink).
+    nm_n=$(ls node_modules 2>/dev/null | wc -l)
+    store_n=$(ls .nm-store 2>/dev/null | wc -l)
+    if [ "$store_n" -gt 0 ] && [ "$nm_n" -lt "$store_n" ]; then
+      cp -al .nm-store/. node_modules/ 2>/dev/null
+      nm_n=$(ls node_modules 2>/dev/null | wc -l)
+      echo "[$(date -u +%H:%M:%SZ)] harvest-repair: tree thin — additive re-link from .nm-store (${nm_n}/${store_n} after)" >> "$LOG"
+    elif [ "$nm_n" -gt 0 ] && [ "$nm_n" -gt "$store_n" ]; then
+      cp -al node_modules/. .nm-store/ 2>/dev/null
+      echo "[$(date -u +%H:%M:%SZ)] harvest-repair: store thin — refresh from tree (${nm_n} -> store)" >> "$LOG"
+    fi
     rss=$(next_server_rss_kb)
     avail=$(host_avail_kb)
     since_boot=$(( $(date +%s) - last_boot_ts ))

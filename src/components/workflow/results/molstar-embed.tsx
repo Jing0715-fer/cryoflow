@@ -4475,6 +4475,16 @@ export default function MolStarEmbed({ jobId, path, name, initialClipBox }: MolS
   const [clipY, setClipY] = useState(1);
   const [clipZ, setClipZ] = useState(1);
   const [clipInvert, setClipInvert] = useState(false);
+  // t902 — THE FROZEN-ROW CURE (the keyboard-walk scar): the interval rows
+  // read keptIntervalOf(clipStateRef.current) at render time, but a reshape
+  // with the clip already ON carries only same-value setStates (on:true,
+  // x/y/z:1 unchanged) — React bails out, no render fires, and the thumbs,
+  // the voxel readout and the export label freeze while the SCENE clips
+  // (the ref + pump did their work; only the panel's face stopped speaking).
+  // The clock is the render driver: every intent bumps it (always-changes,
+  // bailout-proof), the rows re-read the ref, the panel tells the truth
+  // again — keyboard, drag and programmatic reshapes alike.
+  const [clipRowClock, setClipRowClock] = useState(0);
   /** t260 — a GENERAL anchored box ([lo,hi] fractions per axis), spoken by
    *  the "show in parent" door. The slider language {x,y,z,invert} can only
    *  cut ONE side per axis (kept = [0,frac] or [frac,1] with a GLOBAL
@@ -4695,6 +4705,10 @@ export default function MolStarEmbed({ jobId, path, name, initialClipBox }: MolS
     if (patch.x !== undefined) setClipX(patch.x);
     if (patch.y !== undefined) setClipY(patch.y);
     if (patch.z !== undefined) setClipZ(patch.z);
+    // t902 — the frozen-row cure's driver (see the declaration's scar note):
+    // the rows speak the ref, the ref just moved, the clock makes the
+    // re-render happen even when every field setState above was a no-op
+    setClipRowClock((n) => n + 1);
     void pumpClip();
     // 3D → 2D echo (t253): the ortho tiles speak the clip's state — a kept-
     // region outline on surviving planes, a "clipped" badge on removed ones

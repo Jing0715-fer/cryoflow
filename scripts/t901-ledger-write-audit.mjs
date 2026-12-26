@@ -35,6 +35,11 @@ const RESTORE_BY_DESIGN = new Set([
   "t989-rounds-face-walk.mjs",   // the write-and-dissolve walk (backup→mutate→restore)
   "t990-archived-face-walk.mjs", // the write-and-dissolve walk (backup→mutate→restore)
   "t119-e2e.mjs",                // rides the father now, but its seed shape is restore-by-contract
+  "t299-diag-sync.mjs",          // the t902 reclassification: its ONLY ledger write is the
+                                 // finally's `writeFileSync(STATE, snap0)` rollback (the
+                                 // walk's mutation is owned and restored) — a co-occurrence
+                                 // verdict, not a read site (the audit's own founding lesson,
+                                 // second verse: resolve the WRITE SITE, not the file's words)
 ]);
 
 const verdicts = { rider: [], "ledger-ws": [], "restore-ws": [], reader: [], "session-ws": [] };
