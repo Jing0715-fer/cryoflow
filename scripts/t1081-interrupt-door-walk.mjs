@@ -55,6 +55,7 @@
 import { execSync } from "node:child_process";
 import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import path from "node:path";
+import { editEngineState } from "./t348-lib.mjs"; // t903 — the reach batch four: the runs pop is a delete intent through the merge-write primitive, never the whole-file rewrite
 
 const ROOT = path.join(import.meta.dirname, "..");
 const BASE = process.env.CF_BASE ?? "http://localhost:3000";
@@ -160,20 +161,20 @@ async function cleanupWalk(walkId, entryActive) {
   try { rmSync(path.join(ROOT, "data/relion", walkId), { recursive: true, force: true }); } catch { /* gone */ }
   try { rmSync(path.join(ROOT, "services/mock-cluster/fs/projects/cryoflow", walkId), { recursive: true, force: true }); } catch { /* gone */ }
   try { rmSync("/tmp/t1081-walk-fuel", { recursive: true, force: true }); } catch { /* gone */ }
-  // pop the walk's runs entries (the qa60 take-home pattern)
+  // pop the walk's runs entries (the qa60 take-home pattern) — t903, the
+  // reach batch four: the pop is a delete intent on a fresh read through
+  // the primitive; the whole-map rewrite is retired (the engine's records
+  // outside the walk's keys survive any mid-pop land).
   try {
-    const statePath = path.join(ROOT, "data/engine-state.json");
-    if (existsSync(statePath)) {
-      const state = JSON.parse(readFileSync(statePath, "utf8"));
-      const bag = state.jobs ?? state;
-      let popped = 0;
+    let popped = 0;
+    editEngineState((st) => {
+      const bag = st.jobs ?? st;
       for (const k of Object.keys(bag)) {
         const rec = bag[k];
         if (rec?.projectId === walkId || k.includes(walkId)) { delete bag[k]; popped++; }
       }
-      if (popped > 0) writeFileSync(statePath, JSON.stringify(state, null, 2));
-      console.log(`    runs entries popped: ${popped}`);
-    }
+    });
+    console.log(`    runs entries popped: ${popped}`);
   } catch (e) { console.log(`    runs pop warn: ${String(e).slice(0, 120)}`); }
   // the pointer's home: the hold left the WALK project active, so the
   // rider derives the home as the one project that is NOT the walk (the
