@@ -33,6 +33,7 @@
 // Run: node scripts/t121-e2e.mjs   (server on :3000, fresh build REQUIRED —
 // F-phase reads compiled chunks)
 import { readFileSync, writeFileSync, existsSync, mkdirSync, rmSync } from "node:fs";
+import { editEngineState } from "./t348-lib.mjs"; // t903 — the reach batch three: the fixture seed speaks the merge-write primitive (one-key intent, atomic rename), never the whole-file rewrite
 import { execSync } from "node:child_process";
 import { chromium } from "playwright";
 import { installOriginDoor } from "./lib/qa-origin.mjs";
@@ -170,15 +171,16 @@ const seedJob = async (name, x, y, stdoutLines, stderrLines, tailNeedle) => {
   mkdirSync(wd, { recursive: true });
   writeFileSync(`${wd}/run.out`, stdoutLines.join("\n") + "\n");
   writeFileSync(`${wd}/run.err`, stderrLines.join("\n") + "\n");
-  const state = existsSync(ENGINE_STATE) ? JSON.parse(readFileSync(ENGINE_STATE, "utf8")) : {};
-  state[j.id] = {
-    jobId: j.id, projectId: proj, type: "refine3d", pid: null,
-    cmd: "t121 seed (diagnosis family closure)", workdir: wd,
-    logFile: `${wd}/run.out`, errFile: `${wd}/run.err`,
-    startedAt: new Date().toISOString(), outputs: {},
-    done: true, exitCode: 1,
-  };
-  writeFileSync(ENGINE_STATE, JSON.stringify(state, null, 2));
+  // t903 — the reach batch three: one-key intent through the primitive.
+  editEngineState((st) => {
+    st[j.id] = {
+      jobId: j.id, projectId: proj, type: "refine3d", pid: null,
+      cmd: "t121 seed (diagnosis family closure)", workdir: wd,
+      logFile: `${wd}/run.out`, errFile: `${wd}/run.err`,
+      startedAt: new Date().toISOString(), outputs: {},
+      done: true, exitCode: 1,
+    };
+  });
   flipStatus(j.id, "failed", 31);
   seeded.push({ id: j.id, name: j.name, workdir: wd });
   const tailApi = await (await api(`/api/jobs/${j.id}/log`)).json();
