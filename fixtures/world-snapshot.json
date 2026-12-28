@@ -1,7 +1,7 @@
 {
  "meta": {
-  "exportedAt": "2026-12-28T16:43:03.755Z",
-  "head": "b23162dd",
+  "exportedAt": "2026-12-28T16:52:27.979Z",
+  "head": "ea675c80",
   "db": "file:…/cryoflow.db",
   "counts": {
    "project": 1,
@@ -532,8 +532,8 @@
   "worldLedger": [
    {
     "projectId": "cmw2kvuyn0000nk9itbp8mx28",
-    "envelope": "{\"v\":1,\"rows\":[{\"t\":1798476090571,\"jobs\":18,\"edges\":17,\"running\":0,\"completed\":18,\"failed\":0}]}",
-    "updatedAt": "2026-12-28T16:41:31.082Z"
+    "envelope": "{\"v\":1,\"rows\":[{\"t\":1798476263480,\"jobs\":18,\"edges\":17,\"running\":0,\"completed\":18,\"failed\":0}]}",
+    "updatedAt": "2026-12-28T16:44:23.970Z"
    }
   ]
  },

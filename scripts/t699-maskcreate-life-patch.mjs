@@ -170,29 +170,41 @@ putText(WD_MASK, "run.err", "");
 
 console.log("-- the run record (the layer the summary-leg instruments never see)");
 const STATE = path.join(ROOT, "data/engine-state.json");
+// t905 — the reach batch five: the patch speaks the merge-write primitive
+// (t899), never the whole-file rewrite. The t332 verse applies: the
+// primitive rides THIS file's own world — CF_ROOT set before the dynamic
+// import, so the seat's hardcoded ROOT stays the primitive's ROOT.
+process.env.CF_ROOT = ROOT;
+const { editEngineState } = await import("./t348-lib.mjs");
 const runs = JSON.parse(readFileSync(STATE, "utf8"));
 if (runs[JOB_ID]) {
   console.log("  skip (idempotent): run record already exists");
 } else {
   const wd = (p) => path.join(WD_MASK, p);
-  runs[JOB_ID] = {
-    jobId: JOB_ID,
-    projectId: "cmuwipe6350000demoproject",
-    type: "maskcreate",
-    pid: null,
-    cmd: "seeded:maskcreate",
-    workdir: WD_MASK,
-    logFile: wd("run.log"),
-    errFile: wd("run.err"),
-    startedAt: "2026-10-07T18:35:12.500Z", // the seed session's heartbeat, after initialmodel (t696), fixed for idempotency
-    outputs: {
-      mask_mrc: wd("mask.mrc"),
-    },
-    done: true,
-    exitCode: 0,
-    result: "Mask seeded — soft-edged solvent mask from refine3d's half map · 0/1 volume on disk",
-  };
-  writeFileSync(STATE, JSON.stringify(runs, null, 2));
+  // the mutate keeps its own if-absent guard — a concurrent seeding can
+  // never be stomped (last-wins narrowed to a no-op), and the fresh-read
+  // re-apply means records the engine lands mid-patch survive the patch.
+  editEngineState((st) => {
+    if (!st[JOB_ID]) {
+      st[JOB_ID] = {
+        jobId: JOB_ID,
+        projectId: "cmuwipe6350000demoproject",
+        type: "maskcreate",
+        pid: null,
+        cmd: "seeded:maskcreate",
+        workdir: WD_MASK,
+        logFile: wd("run.log"),
+        errFile: wd("run.err"),
+        startedAt: "2026-10-07T18:35:12.500Z", // the seed session's heartbeat, after initialmodel (t696), fixed for idempotency
+        outputs: {
+          mask_mrc: wd("mask.mrc"),
+        },
+        done: true,
+        exitCode: 0,
+        result: "Mask seeded — soft-edged solvent mask from refine3d's half map · 0/1 volume on disk",
+      };
+    }
+  });
   console.log(`  wrote: engine-state.json entry ${JOB_ID} (cmd seeded:maskcreate)`);
 }
 

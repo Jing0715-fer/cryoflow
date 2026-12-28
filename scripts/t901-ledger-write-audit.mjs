@@ -40,6 +40,10 @@ const RESTORE_BY_DESIGN = new Set([
                                  // walk's mutation is owned and restored) — a co-occurrence
                                  // verdict, not a read site (the audit's own founding lesson,
                                  // second verse: resolve the WRITE SITE, not the file's words)
+  "t402b-select-intermediate.mjs", // the t905 reclassification: a WORLD-BUILDER seeder — its
+                                 // state is built from `let state = {}` (never read-modify-write
+                                 // of a live ledger), so the whole-write IS the world's birth;
+                                 // the same contract class as world-snapshot's own restore
 ]);
 
 const verdicts = { rider: [], "ledger-ws": [], "restore-ws": [], reader: [], "session-ws": [] };

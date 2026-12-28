@@ -223,17 +223,28 @@ async function seed() {
   ok(linked === 10, `import workdir anchors the real bytes (${linked}/10 mrc)`);
 
   const statePath = `${REPO}/data/engine-state.json`;
+  // t905 — the reach batch five: the seed's registration speaks the
+  // merge-write primitive (t899). The t332 verse: the primitive rides THIS
+  // file's own lane — CF_ROOT derived from REPO before the dynamic import.
+  process.env.CF_ROOT = REPO;
+  const { editEngineState } = await import("./t348-lib.mjs");
   let state = {};
   try { state = JSON.parse(fs.readFileSync(statePath, "utf8")); } catch {}
   if (!state[imp.id]) {
-    state[imp.id] = {
-      jobId: imp.id, projectId: PROJECT_ID, type: "import", pid: null,
-      cmd: "qa-t639 (EMPIAR 10017 real-byte import — lightweight seed)",
-      workdir: wd,
-      logFile: path.join(wd, "run.out"), errFile: path.join(wd, "run.err"),
-      startedAt: done.toISOString(), outputs: {}, done: true, exitCode: 0,
-    };
-    fs.writeFileSync(statePath, JSON.stringify(state, null, 2));
+    // the mutate keeps its own if-absent guard — a concurrent registration
+    // can never be stomped (last-wins narrowed to a no-op), and the
+    // fresh-read re-apply means records the engine lands mid-seed survive.
+    editEngineState((st) => {
+      if (!st[imp.id]) {
+        st[imp.id] = {
+          jobId: imp.id, projectId: PROJECT_ID, type: "import", pid: null,
+          cmd: "qa-t639 (EMPIAR 10017 real-byte import — lightweight seed)",
+          workdir: wd,
+          logFile: path.join(wd, "run.out"), errFile: path.join(wd, "run.err"),
+          startedAt: done.toISOString(), outputs: {}, done: true, exitCode: 0,
+        };
+      }
+    });
     ok(true, "engine-state run record registered (import)");
   } else {
     ok(true, "engine-state run record already present");
