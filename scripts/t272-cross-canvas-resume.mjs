@@ -61,6 +61,17 @@ const STATE_FILE = "/home/z/my-project/data/engine-state.json";
 const RIG_BIN = "/home/z/my-project/services/mock-cluster/fs/opt/bin";
 const SECOND_NAME = "t272 Cross Canvas";
 
+// t904 — the reach batch four's finish: the C8 forge and its cleanup speak
+// the merge-write primitive (t899), never the byte-whole snapshot restore.
+// The t332 verse applies: the primitive rides THIS file's own lane — CF_ROOT
+// derived from the seat's own STATE_FILE BEFORE the dynamic import, so the
+// seat's hardcoded world stays the primitive's world (a checkout move
+// re-points BOTH, never one). The primitive can only speak a
+// `<root>/data/engine-state.json` lane — this seat's STATE_FILE spelling is
+// exactly that, so the derivation is the file's own truth.
+process.env.CF_ROOT = path.dirname(path.dirname(STATE_FILE)); // …/<root> of <root>/data/engine-state.json
+const { editEngineState } = await import("./t348-lib.mjs");
+
 let fail = 0;
 const must = (cond, label) => {
   console.log(cond ? `  ok: ${label}` : `  FAIL: ${label}`);
@@ -143,8 +154,7 @@ page.on("pageerror", (e) => consoleErrors.push(`pageerror: ${e.message}`));
 const createdJobs = [];
 const connIds = [];
 let secondProjectId = null;
-let injectedStateSnapshot = null; // C8 — the state file before the gone-record injection (finally restores it)
-let jobIdForInjection = null; // C8 — the deleted job the injected record points at
+let jobIdForInjection = null; // C8 — the deleted job the injected record points at (the finally's surgical un-forge deletes exactly this key)
 
 try {
   // ---- Phase A: demo truth -----------------------------------------------
@@ -533,8 +543,6 @@ try {
   //      exists=false; the UI must render the gone dumb-row — tooltip says
   //      "gone (deleted)", names NO canvas, offers NO jump.
   console.log("== PHASE C8: the gone state, witnessed alive ==");
-  const stateBefore = readFileSync(STATE_FILE, "utf8");
-  injectedStateSnapshot = stateBefore; // the finally restores this after the witness
   jobIdForInjection = jobM.id;
   const injectedRec = {
     jobId: jobM.id,
@@ -550,9 +558,13 @@ try {
     exitCode: 0,
     remote: { connectionId: connId, module: "relion/5.0.1", mode: "direct", stagedMs: 1200, syncMs: 3400, syncedFiles: 3, syncedBytes: 4096 },
   };
-  const stateObj = JSON.parse(stateBefore);
-  stateObj[jobM.id] = injectedRec;
-  writeFileSync(STATE_FILE, JSON.stringify(stateObj, null, 2));
+  // t904 — the reach batch four's finish: the forge is a ONE-KEY intent (the
+  // injected record alone); the primitive re-applies it on a fresh read at
+  // write time (atomic rename), so a record the engine lands mid-phase
+  // survives the inject — the old read-modify-WHOLE-WRITE buried them.
+  editEngineState((st) => {
+    st[jobM.id] = injectedRec;
+  });
   must(!!stateRuns()[jobM.id], "the gone-job record is injected into the GLOBAL state file");
 
   const goneResume = await pollUntil(async () => {
@@ -636,13 +648,24 @@ try {
   } catch { /* best effort */ }
   try { rmSync(MICS_DIR, { recursive: true, force: true }); } catch { /* gone */ }
   // C8 — the injected gone-record must leave with the witness (the suite
-  //      manufactures its own scenario; it digs its own grave shut)
-  if (injectedStateSnapshot) {
+  //      manufactures its own scenario; it digs its own grave shut).
+  // t904 — the restore is the SURGICAL un-forge (the t152 verse): the old
+  //      byte-whole `writeFileSync(STATE_FILE, injectedStateSnapshot)` buried
+  //      every record the engine landed mid-phase. The primitive deletes
+  //      exactly the injected key; the world keeps its own. The presence
+  //      condition STAYS (the old cleanup's own semantic gate — it also
+  //      shields the primitive from a momentary corrupt lane, which it would
+  //      otherwise "apply" to an empty world): no record, no call. No
+  //      byte-identity assert existed here — the record's presence IS the
+  //      semantic contract, so the migration needed no re-derivation.
+  if (jobIdForInjection) {
     try {
       const now = JSON.parse(readFileSync(STATE_FILE, "utf8"));
       if (now[jobIdForInjection]) {
-        writeFileSync(STATE_FILE, injectedStateSnapshot);
-        console.log("  (cleanup) un-injected the gone-record (state file restored)");
+        editEngineState((st) => {
+          delete st[jobIdForInjection];
+        });
+        console.log("  (cleanup) un-injected the gone-record (surgical delete — the world's own records stay)");
       }
     } catch { /* best effort */ }
   }

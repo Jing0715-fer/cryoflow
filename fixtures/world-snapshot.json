@@ -1,7 +1,7 @@
 {
  "meta": {
-  "exportedAt": "2026-12-26T16:44:30.079Z",
-  "head": "50c02bf6",
+  "exportedAt": "2026-12-28T16:43:03.755Z",
+  "head": "b23162dd",
   "db": "file:…/cryoflow.db",
   "counts": {
    "project": 1,
@@ -44,8 +44,8 @@
     "linkedJobId": null,
     "type": "import",
     "name": "Import Movies 1",
-    "x": 16,
-    "y": 220,
+    "x": 1600,
+    "y": 160,
     "status": "completed",
     "progress": 100,
     "params": "{\"nodeType\":\"movies\",\"micrographsPath\":\"\",\"pixelSize\":1.77,\"voltage\":300,\"cs\":2.7,\"ampContrast\":0.1,\"totalDose\":25,\"negativeStain\":false,\"fn_mtf\":\"\",\"angpix\":1.4,\"kV\":300,\"Cs\":2.7,\"beamtilt_x\":0,\"beamtilt_y\":0,\"empiarData\":true}",
@@ -55,7 +55,7 @@
     "startedAt": "2026-12-26T16:13:06.079Z",
     "duration": 500,
     "createdAt": "2026-11-04T20:37:36.003Z",
-    "updatedAt": "2026-12-26T16:13:06.107Z"
+    "updatedAt": "2026-12-28T16:42:09.909Z"
    },
    {
     "id": "cmw2kvuyu0004nk9it4jo2q4s",
@@ -64,8 +64,8 @@
     "linkedJobId": null,
     "type": "motioncorr",
     "name": "Motion Correction 1",
-    "x": 280,
-    "y": 220,
+    "x": 2120,
+    "y": 160,
     "status": "completed",
     "progress": 100,
     "params": "{\"patchX\":5,\"patchY\":5,\"bfactor\":150,\"dosePerFrame\":1.28,\"input_star_mics\":\"\",\"first_frame_sum\":1,\"last_frame_sum\":-1,\"pre_exposure\":0,\"eer_grouping\":32,\"do_float16\":true,\"do_even_odd_split\":false,\"do_dose_weighting\":true,\"do_save_noDW\":false,\"do_save_ps\":true,\"group_for_ps\":4,\"group_frames\":1,\"bin_factor\":1,\"fn_gain_ref\":\"\",\"gain_rot\":\"No rotation (0)\",\"gain_flip\":\"No flipping (0)\",\"fn_defect\":\"\",\"do_own_motioncor\":true,\"fn_motioncor2_exe\":\"\",\"other_motioncor2_args\":\"\"}",
@@ -75,7 +75,7 @@
     "startedAt": "2026-12-26T16:13:08.949Z",
     "duration": 27925,
     "createdAt": "2026-11-04T20:37:36.006Z",
-    "updatedAt": "2026-12-26T16:13:36.875Z"
+    "updatedAt": "2026-12-28T16:42:09.938Z"
    },
    {
     "id": "cmw2kvuyv0006nk9i1lmzzw2k",
@@ -344,8 +344,8 @@
     "linkedJobId": null,
     "type": "select",
     "name": "Select (compare-pair fixture)",
-    "x": 175.9828392359191,
-    "y": 237.8321793288627,
+    "x": 1860,
+    "y": 160,
     "status": "completed",
     "progress": 100,
     "params": "{\"maxParticles\":1000,\"classCutoff\":0.5,\"discardSigma\":4,\"duplicateThreshold\":30,\"fn_model\":\"\",\"fn_mic\":\"\",\"fn_data\":\"\",\"rank_threshold\":0.5,\"select_nr_parts\":-1,\"select_nr_classes\":-1,\"do_recenter\":false,\"nr_groups\":1,\"select_label\":\"rlnCtfMaxResolution\",\"select_minval\":\"-9999.\",\"select_maxval\":\"9999.\",\"discard_label\":\"rlnImageName\",\"discard_sigma\":4,\"do_random\":false,\"split_size\":100,\"nr_split\":-1,\"duplicate_threshold\":30,\"image_angpix\":-1}",
@@ -355,7 +355,7 @@
     "startedAt": "2026-11-04T21:18:22.055Z",
     "duration": 500,
     "createdAt": "2026-11-04T21:18:22.010Z",
-    "updatedAt": "2026-11-04T21:18:22.059Z"
+    "updatedAt": "2026-12-28T16:42:09.923Z"
    },
    {
     "id": "cmw9ume610001suol895g4ttz",
@@ -384,8 +384,8 @@
     "linkedJobId": null,
     "type": "mapimport",
     "name": "Sub-volume postprocess_crop_0-64_0-64_0-64",
-    "x": 4640,
-    "y": 456,
+    "x": 76,
+    "y": 572,
     "status": "completed",
     "progress": 100,
     "params": "{\"mapPath\":\"/home/z/my-project/data/relion/cmw2kvuyn0000nk9itbp8mx28/mapimport_895g4ttz/SubVolumes/postprocess_crop_0-64_0-64_0-64_crop_0-64_0-64_0-64.mrc\"}",
@@ -395,7 +395,7 @@
     "startedAt": "2026-12-25T16:57:19.486Z",
     "duration": 500,
     "createdAt": "2026-11-09T22:50:51.230Z",
-    "updatedAt": "2026-12-25T16:57:19.497Z"
+    "updatedAt": "2026-12-28T16:42:09.836Z"
    }
   ],
   "edge": [
@@ -532,8 +532,8 @@
   "worldLedger": [
    {
     "projectId": "cmw2kvuyn0000nk9itbp8mx28",
-    "envelope": "{\"v\":1,\"rows\":[{\"t\":1798302234304,\"jobs\":18,\"edges\":17,\"running\":1,\"completed\":17,\"failed\":0},{\"t\":1798302406339,\"jobs\":18,\"edges\":17,\"running\":0,\"completed\":18,\"failed\":0},{\"t\":1798302414654,\"jobs\":18,\"edges\":17,\"running\":1,\"completed\":17,\"failed\":0},{\"t\":1798302495258,\"jobs\":18,\"edges\":17,\"running\":0,\"completed\":18,\"failed\":0},{\"t\":1798302511647,\"jobs\":18,\"edges\":17,\"running\":1,\"completed\":17,\"failed\":0},{\"t\":1798302536045,\"jobs\":18,\"edges\":17,\"running\":0,\"completed\":18,\"failed\":0},{\"t\":1798302544316,\"jobs\":18,\"edges\":17,\"running\":1,\"completed\":17,\"failed\":0},{\"t\":1798302547447,\"jobs\":18,\"edges\":17,\"running\":0,\"completed\":18,\"failed\":0},{\"t\":1798303435577,\"jobs\":19,\"edges\":17,\"running\":0,\"completed\":18,\"failed\":0},{\"t\":1798303443242,\"jobs\":19,\"edges\":18,\"running\":0,\"completed\":18,\"failed\":0},{\"t\":1798303451243,\"jobs\":19,\"edges\":17,\"running\":0,\"completed\":18,\"failed\":0},{\"t\":1798303451680,\"jobs\":18,\"edges\":17,\"running\":0,\"completed\":18,\"failed\":0}]}",
-    "updatedAt": "2026-12-26T16:44:11.713Z"
+    "envelope": "{\"v\":1,\"rows\":[{\"t\":1798476090571,\"jobs\":18,\"edges\":17,\"running\":0,\"completed\":18,\"failed\":0}]}",
+    "updatedAt": "2026-12-28T16:41:31.082Z"
    }
   ]
  },
