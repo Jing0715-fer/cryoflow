@@ -682,7 +682,21 @@ interface RefPrepPlan {
  * shape). size==null means unreadable (missing/permissions); size>0 with
  * header==null means present-but-unparsable — the two verdicts the caller
  * treats very differently.
+ *
+ * t907 — the reference-map race's cure rides HERE (the witness was
+ * banked in t906: the mock flips a job's state the instant its tail
+ * lands, and the next dispatch's probe raced the last flush — stat
+ * answered empty mid-write, the clean-exec verdict {size:null, err:null}
+ * fired the hard refusal at the caller while the file was, half a
+ * second later, perfectly readable). The cure is ONE backoff retry on
+ * that exact signature: when an exec came back clean but the stat read
+ * nothing, wait 1.5s and probe once more — a mid-write window passes;
+ * a genuinely missing file does not come back. The other verdicts (an
+ * exec error, a present-but-unparsable header) are not the race's
+ * fingerprint and retry nothing — the cure is scoped to the witness.
  */
+const REF_PROBE_RACE_BACKOFF_MS = 1_500;
+
 async function probeRemoteMrcHeader(
   conn: RemoteConnection,
   p: string
@@ -690,9 +704,8 @@ async function probeRemoteMrcHeader(
   const script =
     `stat -c '%s' ${shQuote(p)} 2>/dev/null; ` +
     `head -c 1024 ${shQuote(p)} 2>/dev/null | base64 | tr -d '\\n'; echo`;
-  try {
-    const r = await exec(conn, script, { timeoutMs: 30_000 });
-    if (r.error) return { size: null, header: null, err: r.error };
+  const parse = (r: { error?: unknown; stdout?: string | null } | Awaited<ReturnType<typeof exec>>) => {
+    if (r.error) return { size: null, header: null, err: r.error as string };
     const lines = (r.stdout ?? "").split(/\r?\n/);
     const n = Number(lines[0]);
     const size = Number.isFinite(n) && n > 0 ? n : null;
@@ -706,6 +719,16 @@ async function probeRemoteMrcHeader(
       }
     }
     return { size, header, err: null };
+  };
+  try {
+    const verdict = parse(await exec(conn, script, { timeoutMs: 30_000 }));
+    // the race's fingerprint: a clean exec whose stat read NOTHING —
+    // one backoff, one re-probe, then the verdict stands
+    if (verdict.size === null && verdict.err === null) {
+      await new Promise((res) => setTimeout(res, REF_PROBE_RACE_BACKOFF_MS));
+      return parse(await exec(conn, script, { timeoutMs: 30_000 }));
+    }
+    return verdict;
   } catch (e) {
     return { size: null, header: null, err: e instanceof Error ? e.message : String(e) };
   }
