@@ -302,12 +302,25 @@ function PaletteSearchProbe({
   // this cmdk carries no separate total — the items map IS the whole
   // index (one entry per registered row), its size is the honest total
   const filteredTotal = useCommandState((s) => s.filtered.items.size);
+  // t907 — the ear hears VALUE deltas, not callback identity churn. The
+  // first DOM ride of this face crashed the view ("Maximum update depth
+  // exceeded"): the parent's onFilteredChange is an inline closure (a new
+  // identity every render), so an effect keyed on the callback looped
+  // forever (setState → render → new closure → effect → setState …). The
+  // source pins couldn't see prop identity — only the live ride could.
+  // The cure is the ear's own hygiene: hold the callbacks in refs (the
+  // latest closure is always the one called) and key the effects on the
+  // VALUES alone, so the parent hears exactly the deltas and nothing else.
+  const searchCb = React.useRef(onSearchChange);
+  searchCb.current = onSearchChange;
+  const filteredCb = React.useRef(onFilteredChange);
+  filteredCb.current = onFilteredChange;
   React.useEffect(() => {
-    onSearchChange(search);
-  }, [search, onSearchChange]);
+    searchCb.current(search);
+  }, [search]);
   React.useEffect(() => {
-    onFilteredChange(filteredCount, filteredTotal);
-  }, [filteredCount, filteredTotal, onFilteredChange]);
+    filteredCb.current(filteredCount, filteredTotal);
+  }, [filteredCount, filteredTotal]);
   return null;
 }
 
