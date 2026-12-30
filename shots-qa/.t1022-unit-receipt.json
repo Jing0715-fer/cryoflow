@@ -1,0 +1,11 @@
+{
+  "unit": "t1022-fuel-face-unit",
+  "verdict": "RED",
+  "pass": 18,
+  "fail": 1,
+  "at": "2026-12-29T17:09:35.261Z",
+  "bands": [
+    "F the face at source",
+    "L the count mode live"
+  ]
+}

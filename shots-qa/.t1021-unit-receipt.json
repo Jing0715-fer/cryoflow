@@ -1,0 +1,11 @@
+{
+  "unit": "t1021-import-fuel-unit",
+  "verdict": "RED",
+  "pass": 18,
+  "fail": 1,
+  "at": "2026-12-29T17:09:34.318Z",
+  "bands": [
+    "F the gate at source",
+    "L the live refusal ride"
+  ]
+}
