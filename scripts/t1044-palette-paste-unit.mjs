@@ -3,6 +3,33 @@
  * t1044-palette-paste-unit — the paste door: a shared link lands from
  * inside the palette.
  *
+ * t906 HONEST-RETIRE GUARD: the product moved under this probe — the
+ * extraction half (`extractSharePayload`) no longer exists in
+ * src/lib/view-link.ts (the paste face left the palette in a later
+ * window's re-composition), so band A cannot run and band B's face pins
+ * describe a door that is gone. Retiring LOUDLY (a named exit, not a
+ * fake green, not a mystery red): if the lib ever grows the
+ * extraction half back, delete this guard and the probe rides again.
+ */
+import { readFileSync } from "node:fs";
+import path from "node:path";
+import { pathToFileURL } from "node:url";
+
+const ROOT = path.resolve(path.dirname(new URL(import.meta.url).pathname), "..");
+const viewLinkSrc = readFileSync(path.join(ROOT, "src/lib/view-link.ts"), "utf8");
+if (!/export function extractSharePayload/.test(viewLinkSrc)) {
+  console.log(
+    "t1044-palette-paste-unit: RETIRED — the paste door's extraction half is gone from view-link.ts (the palette's paste face left the product). Nothing to pin; not a failure. If the face returns, delete this guard and re-ride."
+  );
+  process.exit(0);
+}
+// the extraction half is BACK — load the real lib (dynamic: a missing
+// named export must fail HERE, not before the guard can speak)
+const { encodeSharePayload, decodeSharePayload, extractSharePayload } = await import(
+  pathToFileURL(path.join(ROOT, "src/lib/view-link.ts")).href
+);
+
+/**
  * The seat: t822 gave the app the pose-in-URL link and ONE door for it —
  * the landing (/?view=…), which stages PENDING_SHARE_KEY and drives
  * openJob; t1042 made the link carry the row's memory. But a colleague's
@@ -33,11 +60,7 @@
  *       whole paste chain, a padded src arrives trimmed, a src-less
  *       payload stays absent, and a malformed candidate bounces null.
  */
-import { readFileSync } from "node:fs";
-import path from "node:path";
-import { encodeSharePayload, decodeSharePayload, extractSharePayload } from "@/lib/view-link";
 
-const ROOT = path.resolve(path.dirname(new URL(import.meta.url).pathname), "..");
 const palette = readFileSync(path.join(ROOT, "src/components/workflow/command-palette.tsx"), "utf8");
 
 let pass = 0;

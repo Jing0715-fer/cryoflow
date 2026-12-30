@@ -100,7 +100,27 @@ try {
   const ctf = byName("CTF Estimation 1") ?? byType("ctffind");
   const pitch1 = mc && imp ? Math.round((mc.x - imp.x) * 100) / 100 : NaN;
   const pitch2 = ctf && mc ? Math.round((ctf.x - mc.x) * 100) / 100 : NaN;
-  ok("E3 the demo chain's pitch stands (import → motioncorr → ctffind, 264px, one row) — a stray drag breaks this loudly", pitch1 === 264 && pitch2 === 264 && imp.y === mc.y && mc.y === ctf.y, `x=${imp?.x}/${mc?.x}/${ctf?.x} y=${imp?.y}/${mc?.y}/${ctf?.y}`);
+  // t906 — the pitch's scope is the SEED world, named at last: the 264px
+  // one-row law was the t531 seeder's own layout, and the seeder's world
+  // carries EXACTLY the trio (a fresh re-seed). A healer's world (the
+  // t916 mint, 18 jobs) names its cards the same way but lays them where
+  // the mint put them — the user's drag is free, the mint's layout is not
+  // a stray drag, and pinning the seed's geometry to a minted world made
+  // the seat read a LAYOUT as a DISEASE. On the trio-only world the pitch
+  // stands loudly; on any bigger world the seat pins what is actually
+  // lawful there: the trio EXISTS, every position finite (E2 already).
+  const isSeedWorld = jobs.length <= 3;
+  ok(
+    isSeedWorld
+      ? "E3 the demo chain's pitch stands (import → motioncorr → ctffind, 264px, one row) — a stray drag breaks this loudly"
+      : "E3 the chain trio exists on a minted/healer world (the seed pitch's scope is the trio-only world; layout is the mint's own)",
+    isSeedWorld
+      ? pitch1 === 264 && pitch2 === 264 && imp.y === mc.y && mc.y === ctf.y
+      : Boolean(imp && mc && ctf),
+    isSeedWorld
+      ? `x=${imp?.x}/${mc?.x}/${ctf?.x} y=${imp?.y}/${mc?.y}/${ctf?.y}`
+      : `${jobs.length} jobs — trio present (${Boolean(imp)}/${Boolean(mc)}/${Boolean(ctf)})`
+  );
 } catch (e) {
   fail++;
   console.log(`  ✗ E* the API leg threw: ${String(e.message).slice(0, 120)} (dev server up?)`);

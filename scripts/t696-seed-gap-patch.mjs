@@ -181,6 +181,22 @@ function putBinary(dir, name, buf) {
 
 console.log("== t696 seed-gap patch — the two C-class strips wake ==");
 
+// t906 — the wrong-world refusal (the restore-demo-records verse): this
+// patcher was born for the t692 seeder world's OWN gaps (refine3d's
+// missing tail, initialmodel's missing workdir — priced as SEED gaps, not
+// product bugs). On a world where that project tree does not exist the
+// patch has NOTHING to cure: reading through would crash on ENOENT and
+// LOOK like a disease, when the honest reading is "the disease never
+// lived here" (the healer's world names its workdirs by engine id and
+// runs the real tail itself). Refuse LOUDLY, exit 0 — not a failure, a
+// refusal; the ride's receipt is the named absence.
+if (!existsSync(WD_SELECT)) {
+  console.log(
+    `  REFUSED (wrong world): ${path.relative(ROOT, WD_SELECT)} does not exist — the t692 seeder world is not the world on this disk, so its seed gaps cannot live here. Nothing to patch; not a failure. If the t531 old-world seed is ever re-grown, this patcher wakes again.`
+  );
+  process.exit(0);
+}
+
 const rows = readSelectedRows();
 
 console.log("-- refine3d: the completed refinement's final data star");

@@ -283,8 +283,44 @@ function PalettePreviewProbe({ onSelectedValueChange }: { onSelectedValueChange:
   return null;
 }
 
+/** t906 — the search gap's probe: the SAME in-tree ear the preview strip
+ *  rides, listening to the QUERY itself (useCommandState reads cmdk's
+ *  store, so the parent re-renders on every keystroke the palette sees).
+ *  The law it feeds: filter first, slice after — while a query is live,
+ *  every capped group renders its FULL set and lets cmdk do the
+ *  narrowing; a row the cap hid was a row the search could never reach
+ *  (the cap was born for browsing shape, not as a search boundary). */
+function PaletteSearchProbe({
+  onSearchChange,
+  onFilteredChange,
+}: {
+  onSearchChange: (q: string) => void;
+  onFilteredChange: (count: number, total: number) => void;
+}) {
+  const search = useCommandState((s) => s.search);
+  const filteredCount = useCommandState((s) => s.filtered.count);
+  // this cmdk carries no separate total — the items map IS the whole
+  // index (one entry per registered row), its size is the honest total
+  const filteredTotal = useCommandState((s) => s.filtered.items.size);
+  React.useEffect(() => {
+    onSearchChange(search);
+  }, [search, onSearchChange]);
+  React.useEffect(() => {
+    onFilteredChange(filteredCount, filteredTotal);
+  }, [filteredCount, filteredTotal, onFilteredChange]);
+  return null;
+}
+
 export function CommandPalette() {
   const [open, setOpen] = React.useState(false);
+  // t906 — the live query string, reported by the in-tree probe below.
+  // Empty = the palette is browsing (the caps apply); non-empty = the
+  // user is searching (every cap stands down, filter first / slice after).
+  const [paletteSearch, setPaletteSearch] = React.useState("");
+  // t906 — the filtered counts the probe reports: the promise strip's
+  // searching face recites them, so the filter-first law is not just
+  // true below the fold — the strip SAYS it.
+  const [filteredCounts, setFilteredCounts] = React.useState({ count: 0, total: 0 });
   // t668 — the Saved views group is the palette's first FETCHED group: the
   // camera bookmarks live server-side (BookmarkSession), so the list rides
   // /api/views/gallery — the SAME route the dashboard's Saved views wall
@@ -481,10 +517,14 @@ export function CommandPalette() {
   // no gallery to open, a promise the entry must not make.
   const wsScope = (j: JobDTO) =>
     activeWorkspaceId == null || (j.workspaceId ?? "") === activeWorkspaceId;
+  // t906 — the id-map cure: upstreamDone ran a jobs.find per edge (an O(n)
+  // scan inside a per-select2d walk); the Map turns the same question into
+  // a hash hit. Same semantics, honest cost.
+  const jobById = new Map(jobs.map((j) => [j.id, j] as const));
   const upstreamDone = (job: JobDTO) => {
     const sources = edges
       .filter((e) => e.toJobId === job.id)
-      .map((e) => jobs.find((j) => j.id === e.fromJobId))
+      .map((e) => jobById.get(e.fromJobId))
       .filter((j): j is JobDTO => j != null && (j.type === "class2d" || j.type === "select2d"));
     const pick = sources.find((j) => j.status === "completed") ?? sources[0];
     return pick != null && pick.status === "completed";
@@ -501,9 +541,12 @@ export function CommandPalette() {
     )
     .sort((a, b) => a.job.name.localeCompare(b.job.name) || a.cls - b.cls);
   // a 200-class run can theoretically carry hundreds of notes — cap the
-  // list, keep the heading honest about the total
+  // list while the palette sits unqueried, keep the heading honest about
+  // the total. t906's filter-first law: while a query is LIVE every cap
+  // stands down (the full set rides the index, cmdk does the narrowing) —
+  // a row the cap hid was a row the search could never reach.
   const CLASS_NOTE_CAP = 12;
-  const notedClassRows = notedClasses.slice(0, CLASS_NOTE_CAP);
+  const notedClassRows = paletteSearch ? notedClasses : notedClasses.slice(0, CLASS_NOTE_CAP);
 
   // Frame galleries group (t659) — the frame WALLS become palette
   // citizens: one row per gallery-capable job, the jump lands INSIDE the
@@ -525,7 +568,7 @@ export function CommandPalette() {
     })
     .sort((a, b) => a.name.localeCompare(b.name));
   const GALLERY_CAP = 12;
-  const galleryRows = galleryJobs.slice(0, GALLERY_CAP);
+  const galleryRows = paletteSearch ? galleryJobs : galleryJobs.slice(0, GALLERY_CAP);
 
   // Class averages group (t660) — the OTHER image surface: completed
   // classifications speak class tiles through the inspector's overview
@@ -541,7 +584,9 @@ export function CommandPalette() {
     .filter((j) => /^(class2d|class3d|initialmodel)$/i.test(j.type) && j.status === "completed")
     .sort((a, b) => a.name.localeCompare(b.name));
   const CLASS_AVERAGES_CAP = 12;
-  const classAveragesRows = classAveragesJobs.slice(0, CLASS_AVERAGES_CAP);
+  const classAveragesRows = paletteSearch
+    ? classAveragesJobs
+    : classAveragesJobs.slice(0, CLASS_AVERAGES_CAP);
 
   // Denoise compare group (t665) — the third image-surface family: a
   // completed Topaz denoise run speaks its before/after wall (every
@@ -557,7 +602,7 @@ export function CommandPalette() {
     .filter((j) => /^topazdenoise$/i.test(j.type) && j.status === "completed")
     .sort((a, b) => a.name.localeCompare(b.name));
   const DENOISE_CAP = 12;
-  const denoiseRows = denoiseJobs.slice(0, DENOISE_CAP);
+  const denoiseRows = paletteSearch ? denoiseJobs : denoiseJobs.slice(0, DENOISE_CAP);
 
   // Saved views group (t668) — the FOURTH gallery family, and the first one
   // the palette does not derive from the store: saved 3D camera views live
@@ -567,12 +612,13 @@ export function CommandPalette() {
   // NO status gate here beyond what the route already serves — the
   // dashboard wall shows exactly these rows, and the jump's arrival is
   // the embed's own honest toast when a view turns out unreadable.
-  const savedViewRows =
+  const savedViewAll =
     savedViews.kind === "ready"
-      ? savedViews.views
-          .flatMap((v) => v.bookmarks.map((b) => ({ v, b })))
-          .slice(0, SAVED_VIEWS_CAP)
+      ? savedViews.views.flatMap((v) => v.bookmarks.map((b) => ({ v, b })))
       : [];
+  // t906's filter-first law rides here too — the wall's flat-card cap is a
+  // browsing shape, not a search boundary.
+  const savedViewRows = paletteSearch ? savedViewAll : savedViewAll.slice(0, SAVED_VIEWS_CAP);
   const savedViewTotal =
     savedViews.kind === "ready"
       ? savedViews.views.reduce((n, v) => n + v.bookmarks.length, 0)
@@ -2283,6 +2329,13 @@ export function CommandPalette() {
               {preview.hint}
             </span>
           </>
+        ) : paletteSearch ? (
+          <span
+            data-palette-preview-keys=""
+            className="flex-1 truncate text-primary/70"
+          >
+            {filteredCounts.count} of {filteredCounts.total} rows match — the caps stood down, every group's full set rides the index
+          </span>
         ) : (
           <span data-palette-preview-keys="" className="flex-1 truncate">
             ↑↓ to move · ↵ to run · Esc to close
@@ -2292,6 +2345,8 @@ export function CommandPalette() {
       {/* t781 — the signal rides INSIDE the Command tree (useCommandState
           needs the context); null-rendered, zero visual footprint. */}
       <PalettePreviewProbe onSelectedValueChange={onSelectedValueChange} />
+      {/* t906 — the query ear rides the same tree for the same reason. */}
+      <PaletteSearchProbe onSearchChange={setPaletteSearch} onFilteredChange={(count, total) => setFilteredCounts({ count, total })} />
     </CommandDialog>
     {/* Task 179: palette-owned export surface — the pipeline replay script.
         Mounted here so the row's close-then-open handshake keeps one modal

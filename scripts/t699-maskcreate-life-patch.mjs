@@ -156,6 +156,23 @@ function putBinary(dir, name, buf) {
 
 console.log("== t699 maskcreate life patch — the last incomplete life completes ==");
 
+// t906 — the wrong-world refusal (the restore-demo-records verse, and
+// t696's twin): this patcher was born for the t531 old-world seed's OWN
+// gap (the maskcreate life whose tail the seeder never finished). On a
+// world where that project tree does not exist the patch has NOTHING to
+// cure — and worse, writing through would CREATE the workdir (mkdirSync
+// below is unconditional), planting an orphan dir under a project id no
+// live world carries (the orphan the reaper's cleanup would name). The
+// honest ride is the named refusal: the disease never lived here, the
+// healer's world runs its own maskcreate tail, and an orphan dir is a
+// worse artifact than a skipped patch. Not a failure — a refusal.
+if (!existsSync(PDIR)) {
+  console.log(
+    `  REFUSED (wrong world): ${path.relative(ROOT, PDIR)} does not exist — the t531 seeder world is not the world on this disk. Creating its workdir here would plant an orphan. Nothing to patch; not a failure. If the old-world seed is ever re-grown, this patcher wakes again.`
+  );
+  process.exit(0);
+}
+
 console.log("-- workdir (workdirFor convention: maskcreate_skcreate)");
 mkdirSync(WD_MASK, { recursive: true });
 putBinary(WD_MASK, "mask.mrc", buildMrcMask(64)); // the lib's exact name (engine L1744/L6955)

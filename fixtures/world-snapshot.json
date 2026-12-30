@@ -1,7 +1,7 @@
 {
  "meta": {
-  "exportedAt": "2026-12-28T16:52:27.979Z",
-  "head": "ea675c80",
+  "exportedAt": "2026-12-29T17:08:00.271Z",
+  "head": "9e418ef9",
   "db": "file:…/cryoflow.db",
   "counts": {
    "project": 1,
@@ -52,10 +52,10 @@
     "ranParams": "{\"nodeType\":\"movies\",\"micrographsPath\":\"\",\"pixelSize\":1.77,\"voltage\":300,\"cs\":2.7,\"ampContrast\":0.1,\"totalDose\":25,\"negativeStain\":false,\"fn_mtf\":\"\",\"angpix\":1.4,\"kV\":300,\"Cs\":2.7,\"beamtilt_x\":0,\"beamtilt_y\":0,\"empiarData\":true}",
     "result": "24 micrographs imported · EMPIAR-10017 (pixel 1.77 Å)",
     "note": null,
-    "startedAt": "2026-12-26T16:13:06.079Z",
+    "startedAt": "2026-12-29T16:30:25.316Z",
     "duration": 500,
     "createdAt": "2026-11-04T20:37:36.003Z",
-    "updatedAt": "2026-12-28T16:42:09.909Z"
+    "updatedAt": "2026-12-29T16:30:25.328Z"
    },
    {
     "id": "cmw2kvuyu0004nk9it4jo2q4s",
@@ -72,10 +72,10 @@
     "ranParams": "{\"patchX\":5,\"patchY\":5,\"bfactor\":150,\"dosePerFrame\":1.28,\"input_star_mics\":\"\",\"first_frame_sum\":1,\"last_frame_sum\":-1,\"pre_exposure\":0,\"eer_grouping\":32,\"do_float16\":true,\"do_even_odd_split\":false,\"do_dose_weighting\":true,\"do_save_noDW\":false,\"do_save_ps\":true,\"group_for_ps\":4,\"group_frames\":1,\"bin_factor\":1,\"fn_gain_ref\":\"\",\"gain_rot\":\"No rotation (0)\",\"gain_flip\":\"No flipping (0)\",\"fn_defect\":\"\",\"do_own_motioncor\":true,\"fn_motioncor2_exe\":\"\",\"other_motioncor2_args\":\"\"}",
     "result": "REMOTE[cryo@127.0.0.1 · relion/5.0.1]: motion corrected, 24 micrographs — 24 image file(s) stayed on the cluster — motioncorr jobs sync metadata only under the key-files policy (STAR, logs and plots come home; image stacks never do, whatever their size). They are listed in this job's Results — open or download one to fetch it on demand — or switch the connection's sync policy to \"everything\" to bring them home",
     "note": null,
-    "startedAt": "2026-12-26T16:13:08.949Z",
-    "duration": 27925,
+    "startedAt": "2026-12-29T16:30:28.539Z",
+    "duration": 30739,
     "createdAt": "2026-11-04T20:37:36.006Z",
-    "updatedAt": "2026-12-28T16:42:09.938Z"
+    "updatedAt": "2026-12-29T16:30:59.279Z"
    },
    {
     "id": "cmw2kvuyv0006nk9i1lmzzw2k",
@@ -92,10 +92,10 @@
     "ranParams": "{\"box\":512,\"resMin\":30,\"resMax\":5,\"dFMin\":5000,\"dFMax\":50000,\"fitAstig\":true,\"phaseShift\":false,\"input_star_mics\":\"\",\"use_noDW\":false,\"phase_min\":\"\",\"phase_max\":\"\",\"phase_step\":\"\",\"dast\":100,\"fn_ctffind_exe\":\"\",\"use_given_ps\":true,\"slow_search\":false,\"ctf_win\":-1,\"dfstep\":500}",
     "result": "REMOTE[cryo@127.0.0.1 · relion/5.0.1]: CTF estimated for 24 micrographs",
     "note": null,
-    "startedAt": "2026-12-26T16:13:36.939Z",
-    "duration": 40671,
+    "startedAt": "2026-12-29T16:30:59.383Z",
+    "duration": 41165,
     "createdAt": "2026-11-04T20:37:36.007Z",
-    "updatedAt": "2026-12-26T16:14:17.611Z"
+    "updatedAt": "2026-12-29T16:31:40.549Z"
    },
    {
     "id": "cmw2l532c0001nkq5e4xde1bp",
@@ -112,10 +112,10 @@
     "ranParams": "{\"pickingMethod\":\"Laplacian of Gaussian\",\"logDiamMin\":150,\"logDiamMax\":180,\"logAdjustThreshold\":0,\"logUpperThreshold\":999,\"logInvert\":false,\"particleDiameter\":180,\"lowpass\":20,\"threshold\":0.05,\"minDistance\":100,\"maxStddevNoise\":1.1,\"topazNrParticles\":300,\"topazThreshold\":-6,\"topazDiameter\":180,\"topazDownscale\":-1,\"topazWorkers\":1,\"topazArgs\":\"\",\"fn_input_autopick\":\"\",\"log_maxres\":20,\"fn_topaz_exe\":\"\",\"do_topaz_filaments\":false,\"topaz_filament_threshold\":\"\",\"topaz_hough_length\":\"\",\"highpass\":-1,\"angpix_ref\":-1,\"psi_sampling_autopick\":5,\"do_invert_refs\":true,\"do_ctf_autopick\":true,\"do_ignore_first_ctfpeak_autopick\":false,\"minavgnoise_autopick\":-999,\"do_write_fom_maps\":false,\"do_read_fom_maps\":false,\"shrink\":0,\"do_pick_helical_segments\":false,\"helical_tube_outer_diameter\":200,\"helical_tube_length_min\":-1,\"helical_tube_kappa_max\":0.1,\"helical_nr_asu\":1,\"helical_rise\":-1,\"do_amyloid\":false}",
     "result": "REMOTE[cryo@127.0.0.1 · relion/5.0.1]: 408 particles picked across 24 micrographs",
     "note": null,
-    "startedAt": "2026-12-26T16:14:17.669Z",
-    "duration": 26263,
+    "startedAt": "2026-12-29T16:31:40.651Z",
+    "duration": 26859,
     "createdAt": "2026-11-04T20:44:46.405Z",
-    "updatedAt": "2026-12-26T16:14:43.933Z"
+    "updatedAt": "2026-12-29T16:32:07.512Z"
    },
    {
     "id": "cmw2l532i0003nkq50v9g7m45",
@@ -132,10 +132,10 @@
     "ranParams": "{\"boxSize\":128,\"downsampleTo\":64,\"bgDiameter\":-1,\"norm\":true,\"do_float16\":true,\"do_invert\":true,\"white_dust\":-1,\"black_dust\":-1,\"do_fom_threshold\":false,\"minimum_pick_fom\":0,\"do_extract_helix\":false,\"helical_tube_outer_diameter\":200,\"helical_bimodal_angular_priors\":true,\"do_extract_helical_tubes\":true,\"do_cut_into_segments\":true,\"helical_nr_asu\":1,\"helical_rise\":1}",
     "result": "REMOTE[cryo@127.0.0.1 · relion/5.0.1]: 96 particles extracted — 24 image file(s) stayed on the cluster — extract jobs sync metadata only under the key-files policy (STAR, logs and plots come home; image stacks never do, whatever their size). They are listed in this job's Results — open or download one to fetch it on demand — or switch the connection's sync policy to \"everything\" to bring them home",
     "note": null,
-    "startedAt": "2026-12-26T16:14:44.036Z",
-    "duration": 4888,
+    "startedAt": "2026-12-29T16:32:07.623Z",
+    "duration": 5573,
     "createdAt": "2026-11-04T20:44:46.411Z",
-    "updatedAt": "2026-12-26T16:14:48.925Z"
+    "updatedAt": "2026-12-29T16:32:13.197Z"
    },
    {
     "id": "cmw2l532s0005nkq5x8kctxp9",
@@ -152,10 +152,10 @@
     "ranParams": "{\"numClasses\":50,\"algorithm\":\"vdam\",\"iterations\":25,\"miniBatches\":200,\"particleDiameter\":200,\"doCtf\":true,\"ctfIntactFirstPeak\":false,\"tau2Fudge\":2,\"doZeroMask\":true,\"doCenter\":true,\"skipAlign\":false,\"psiSampling\":\"6\",\"offsetRange\":5,\"offsetStep\":1,\"allowCoarser\":false,\"oversampling\":1,\"highresLimit\":0,\"batchSize\":3,\"scratchDir\":\"\",\"keepFreeScratch\":0,\"parallelDiscIo\":true,\"prereadImages\":false,\"combineThruDisc\":false,\"extraArgs\":\"\",\"threads\":4,\"doHelical2d\":false,\"helicalTubeOuterDiameter2d\":200,\"doBimodalPsi\":true,\"rangePsiHelical\":6,\"doRestrictXoff\":true,\"helicalRise2d\":1,\"fn_img\":\"\",\"fn_cont\":\"\",\"helical_tube_outer_diameter\":200,\"range_psi\":6,\"helical_rise\":4.75}",
     "result": "REMOTE[cryo@127.0.0.1 · relion/5.0.1]: 2D classification finished — 50 of 50 classes populated · 96 particles · top: class 1 2%, class 8 2%, class 15 2% · 50 per-class star(s) — pick classes from the gallery for the next step",
     "note": null,
-    "startedAt": "2026-12-26T16:14:49.534Z",
-    "duration": 449786,
+    "startedAt": "2026-12-29T16:32:13.504Z",
+    "duration": 671415,
     "createdAt": "2026-11-04T20:44:46.421Z",
-    "updatedAt": "2026-12-26T16:22:19.321Z"
+    "updatedAt": "2026-12-29T16:43:24.921Z"
    },
    {
     "id": "cmw2l532y0007nkq5i4qazzpn",
@@ -172,10 +172,10 @@
     "ranParams": "{\"selectedClasses\":\"auto\",\"classNotes\":\"{}\",\"occupancyCutoff\":0.5}",
     "result": "96 of 96 particles kept · 50/50 classes (auto — occupancy ≥ 0.5× best)",
     "note": null,
-    "startedAt": "2026-12-26T16:22:21.798Z",
+    "startedAt": "2026-12-29T16:43:26.627Z",
     "duration": 500,
     "createdAt": "2026-11-04T20:44:46.427Z",
-    "updatedAt": "2026-12-26T16:22:21.806Z"
+    "updatedAt": "2026-12-29T16:43:26.634Z"
    },
    {
     "id": "cmw2l53340009nkq54tka95a0",
@@ -192,10 +192,10 @@
     "ranParams": "{\"maxParticles\":1000,\"classCutoff\":0.5,\"discardSigma\":4,\"duplicateThreshold\":30,\"fn_model\":\"\",\"fn_mic\":\"\",\"fn_data\":\"\",\"rank_threshold\":0.5,\"select_nr_parts\":-1,\"select_nr_classes\":-1,\"do_recenter\":false,\"nr_groups\":1,\"select_label\":\"rlnCtfMaxResolution\",\"select_minval\":\"-9999.\",\"select_maxval\":\"9999.\",\"discard_label\":\"rlnImageName\",\"discard_sigma\":4,\"do_random\":false,\"split_size\":100,\"nr_split\":-1,\"duplicate_threshold\":30,\"image_angpix\":-1}",
     "result": "96 of 96 particles selected · kept 50/50 classes (occupancy ≥ 0.5× best)",
     "note": null,
-    "startedAt": "2026-12-26T16:22:24.393Z",
+    "startedAt": "2026-12-29T16:43:29.243Z",
     "duration": 500,
     "createdAt": "2026-11-04T20:44:46.432Z",
-    "updatedAt": "2026-12-26T16:22:24.399Z"
+    "updatedAt": "2026-12-29T16:43:29.248Z"
    },
    {
     "id": "cmw2l533c000bnkq5lxfyzcd4",
@@ -212,10 +212,10 @@
     "ranParams": "{\"numClasses\":1,\"symmetry\":\"D2\",\"iterations\":200,\"particleDiameter\":200,\"tau2Fudge\":4,\"doCtf\":true,\"ctfIntactFirstPeak\":false,\"batchSize\":3,\"scratchDir\":\"\",\"keepFreeScratch\":0,\"parallelDiscIo\":true,\"prereadImages\":false,\"combineThruDisc\":false,\"extraArgs\":\"\",\"fn_img\":\"\",\"fn_cont\":\"\",\"do_solvent\":true}",
     "result": "REMOTE[cryo@127.0.0.1 · relion/5.0.1]: de-novo 3D initial model generated · 96 particles",
     "note": null,
-    "startedAt": "2026-12-26T16:22:27.200Z",
-    "duration": 258669,
+    "startedAt": "2026-12-29T16:43:32.202Z",
+    "duration": 260788253,
     "createdAt": "2026-11-04T20:44:46.440Z",
-    "updatedAt": "2026-12-26T16:26:45.870Z"
+    "updatedAt": "2026-12-29T16:48:55.454Z"
    },
    {
     "id": "cmw2l533j000dnkq5z382h1y1",
@@ -232,10 +232,10 @@
     "ranParams": "{\"numClasses\":4,\"symmetry\":\"C1\",\"iterations\":25,\"particleDiameter\":200,\"doCtf\":true,\"ctfIntactFirstPeak\":false,\"tau2Fudge\":4,\"doBlush\":false,\"doZeroMask\":true,\"doFastSubsets\":false,\"sampling\":\"7.5\",\"offsetRange\":5,\"offsetStep\":1,\"allowCoarser\":false,\"localSigmaAng\":0,\"relaxSym\":0,\"padding\":2,\"batchSize\":0,\"scratchDir\":\"\",\"keepFreeScratch\":0,\"parallelDiscIo\":true,\"prereadImages\":false,\"combineThruDisc\":false,\"extraArgs\":\"\",\"doHelical\":false,\"helicalTubeInnerDiameter\":-1,\"helicalTubeOuterDiameter\":-1,\"rangeRotHelical\":-1,\"rangeTiltHelical\":15,\"rangePsiHelical3d\":10,\"helicalRangeDistance\":-1,\"keepTiltPriorFixed\":true,\"doApplyHelicalSymmetry\":true,\"helicalNrAsu\":1,\"helicalTwistInitial\":0,\"helicalRiseInitial\":0,\"helicalZPercentage\":30,\"doLocalSearchHelicalSymmetry\":false,\"helicalTwistMin\":0,\"helicalTwistMax\":0,\"helicalTwistInistep\":0,\"helicalRiseMin\":0,\"helicalRiseMax\":0,\"helicalRiseInistep\":0,\"threads\":4,\"fn_img\":\"\",\"fn_ref\":\"\",\"fn_mask\":\"\",\"fn_cont\":\"\",\"ref_correct_greyscale\":false,\"trust_ref_size\":true,\"ini_high\":60,\"do_local_ang_searches\":false,\"helical_tube_inner_diameter\":\"\",\"helical_tube_outer_diameter\":\"\",\"range_rot\":\"\",\"range_tilt\":\"\",\"range_psi\":\"\",\"helical_twist_initial\":\"\",\"helical_rise_initial\":\"\",\"helical_twist_min\":\"\",\"helical_twist_max\":\"\",\"helical_twist_inistep\":\"\",\"helical_rise_min\":\"\",\"helical_rise_max\":\"\",\"helical_rise_inistep\":\"\"}",
     "result": "REMOTE[cryo@127.0.0.1 · relion/5.0.1]: class3d exited 0 · 96 particles · 4 per-class star(s) — pick classes from the gallery for the next step",
     "note": null,
-    "startedAt": "2026-12-26T16:26:47.815Z",
-    "duration": 86037,
+    "startedAt": "2026-12-29T16:48:56.493Z",
+    "duration": 260531228,
     "createdAt": "2026-11-04T20:44:46.448Z",
-    "updatedAt": "2026-12-26T16:28:13.853Z"
+    "updatedAt": "2026-12-29T16:48:59.044Z"
    },
    {
     "id": "cmw2l533r000fnkq57dyqyaqg",
@@ -252,10 +252,10 @@
     "ranParams": "{\"symmetryGroup\":\"I\",\"icoSubset\":\"full\",\"deduplicate\":true}",
     "result": "96 × 60 = 5,760 particles (I/full)",
     "note": null,
-    "startedAt": "2026-12-26T16:28:17.277Z",
+    "startedAt": "2026-12-29T16:48:59.127Z",
     "duration": 500,
     "createdAt": "2026-11-04T20:44:46.456Z",
-    "updatedAt": "2026-12-26T16:28:17.378Z"
+    "updatedAt": "2026-12-29T16:48:59.192Z"
    },
    {
     "id": "cmw2l5347000hnkq53kx1uldg",
@@ -272,10 +272,10 @@
     "ranParams": "{\"numBins\":200,\"percentile\":90,\"exclusionCriterion\":\"loglik\",\"mode\":\"standard\",\"resolutionWeight\":1,\"seed\":1}",
     "result": "5,672 of 5,760 particles kept · anisotropy 1.09→1.07 · uniformity 0.77→0.80",
     "note": null,
-    "startedAt": "2026-12-26T16:28:20.197Z",
+    "startedAt": "2026-12-29T16:49:01.942Z",
     "duration": 500,
     "createdAt": "2026-11-04T20:44:46.472Z",
-    "updatedAt": "2026-12-26T16:28:20.488Z"
+    "updatedAt": "2026-12-29T16:49:02.133Z"
    },
    {
     "id": "cmw2l534d000jnkq5hy4ueq08",
@@ -292,10 +292,10 @@
     "ranParams": "{\"symmetry\":\"D2\",\"iniHigh\":50,\"doCtf\":true,\"ctfIntactFirstPeak\":false,\"particleDiameter\":200,\"autoRefine\":true,\"iterations\":15,\"tau2Fudge\":1,\"doBlush\":false,\"doZeroMask\":true,\"doSolventFsc\":false,\"samplingStep\":\"7.5\",\"autoLocalSampling\":\"1.8\",\"autoFaster\":false,\"offsetRange\":5,\"offsetStep\":1,\"relaxSym\":0,\"padding\":2,\"batchSize\":0,\"scratchDir\":\"\",\"keepFreeScratch\":0,\"parallelDiscIo\":true,\"prereadImages\":false,\"combineThruDisc\":false,\"extraArgs\":\"\",\"doHelical\":false,\"helicalTubeInnerDiameter\":-1,\"helicalTubeOuterDiameter\":-1,\"rangeRotHelical\":-1,\"rangeTiltHelical\":15,\"rangePsiHelical3d\":10,\"helicalRangeDistance\":-1,\"keepTiltPriorFixed\":true,\"doApplyHelicalSymmetry\":true,\"helicalNrAsu\":1,\"helicalTwistInitial\":0,\"helicalRiseInitial\":0,\"helicalZPercentage\":30,\"doLocalSearchHelicalSymmetry\":false,\"helicalTwistMin\":0,\"helicalTwistMax\":0,\"helicalTwistInistep\":0,\"helicalRiseMin\":0,\"helicalRiseMax\":0,\"helicalRiseInistep\":0,\"threads\":4,\"fn_img\":\"\",\"fn_ref\":\"\",\"fn_mask\":\"\",\"fn_cont\":\"\",\"ref_correct_greyscale\":false,\"trust_ref_size\":true,\"helical_tube_inner_diameter\":\"\",\"helical_tube_outer_diameter\":\"\",\"range_rot\":\"\",\"range_tilt\":\"\",\"range_psi\":\"\",\"helical_twist_initial\":\"\",\"helical_rise_initial\":\"\",\"helical_twist_min\":\"\",\"helical_twist_max\":\"\",\"helical_twist_inistep\":\"\",\"helical_rise_min\":\"\",\"helical_rise_max\":\"\",\"helical_rise_inistep\":\"\"}",
     "result": "REMOTE[cryo@127.0.0.1 · relion/5.0.1]: refine3d exited 0 · 5,672 particles",
     "note": null,
-    "startedAt": "2026-12-26T16:28:25.388Z",
-    "duration": 29617,
+    "startedAt": "2026-12-29T17:07:01.847Z",
+    "duration": 25050,
     "createdAt": "2026-11-04T20:44:46.477Z",
-    "updatedAt": "2026-12-26T16:28:55.007Z"
+    "updatedAt": "2026-12-29T17:07:26.898Z"
    },
    {
     "id": "cmw2l534i000lnkq5dw0ctozx",
@@ -312,10 +312,10 @@
     "ranParams": "{\"threshold\":0.02,\"softEdge\":8,\"lowpass\":15,\"extend\":3,\"fn_in\":\"\",\"angpix\":-1,\"do_helix\":false,\"helical_z_percentage\":30}",
     "result": "REMOTE[cryo@127.0.0.1 · relion/5.0.1]: soft-edged mask created",
     "note": null,
-    "startedAt": "2026-12-26T16:28:56.900Z",
-    "duration": 10062,
+    "startedAt": "2026-12-29T17:07:29.207Z",
+    "duration": 8878,
     "createdAt": "2026-11-04T20:44:46.482Z",
-    "updatedAt": "2026-12-26T16:29:06.963Z"
+    "updatedAt": "2026-12-29T17:07:38.086Z"
    },
    {
     "id": "cmw2l534q000nnkq5ubxcuo5s",
@@ -332,10 +332,10 @@
     "ranParams": "{\"autoBfac\":true,\"autobLowres\":10,\"adhocBfac\":-1000,\"randomizeFrom\":10,\"fn_mask\":\"\",\"angpix\":-1,\"do_adhoc_bfac\":false,\"do_skip_fsc_weighting\":false,\"low_pass\":5,\"fn_mtf\":\"\",\"mtf_angpix\":1}",
     "result": "REMOTE[cryo@127.0.0.1 · relion/5.0.1]: sharpened map · FSC(0.143) = 7.79 Å",
     "note": null,
-    "startedAt": "2026-12-26T16:29:07.942Z",
-    "duration": 5700,
+    "startedAt": "2026-12-29T17:07:39.825Z",
+    "duration": 3254,
     "createdAt": "2026-11-04T20:44:46.490Z",
-    "updatedAt": "2026-12-26T16:29:13.643Z"
+    "updatedAt": "2026-12-29T17:07:43.080Z"
    },
    {
     "id": "cmw2mcabe000vnkq52r9fzwal",
@@ -1147,7 +1147,7 @@
    "workdir": "/home/z/my-project/data/relion/cmw2kvuyn0000nk9itbp8mx28/refine3d_hy4ueq08",
    "logFile": "/home/z/my-project/data/relion/cmw2kvuyn0000nk9itbp8mx28/refine3d_hy4ueq08/run.out",
    "errFile": "/home/z/my-project/data/relion/cmw2kvuyn0000nk9itbp8mx28/refine3d_hy4ueq08/run.err",
-   "startedAt": "2026-12-26T16:28:25.388Z",
+   "startedAt": "2026-12-29T17:07:01.847Z",
    "outputs": {
     "model_mrc": "/home/z/my-project/data/relion/cmw2kvuyn0000nk9itbp8mx28/refine3d_hy4ueq08/run_it012_half1_class001.mrc",
     "half1_mrc": "/home/z/my-project/data/relion/cmw2kvuyn0000nk9itbp8mx28/refine3d_hy4ueq08/run_it012_half1_class001.mrc",
@@ -1158,7 +1158,7 @@
    "done": true,
    "exitCode": 0,
    "remote": {
-    "connectionId": "conn-my4mbyk5",
+    "connectionId": "conn-my8x9szz",
     "connectionName": "Mock Cluster",
     "host": "127.0.0.1:3022",
     "user": "cryo",
@@ -1170,17 +1170,17 @@
     "slurmId": "8",
     "gpusRequested": 6,
     "phase": "running",
-    "bootId": "6c2bc61d-6071-4a71-b3e4-d0f81d8e5bc0",
-    "dispatchClusterSec": 1798302505,
+    "bootId": "913b1a91-3622-4275-bed8-420230e7c69d",
+    "dispatchClusterSec": 1798564021,
     "stagedBytes": 483269,
     "slurmState": "COMPLETED",
-    "dispatchedAtEpoch": 1798302505,
-    "stagedMs": 134,
+    "dispatchedAtEpoch": 1798564022,
+    "stagedMs": 47,
     "logTailOut": "-\nCRYOFLOW_NOTE: starting 7 MPI ranks — 1 CPU master (data I/O, particle-batch dispatch, class reconstruction) plus 6 workers, ONE WORKER PER CARD (RELION's own np = nGPU + 1 layout, t349). Every rank prints its OWN copy of the RELION banners and reports into this log; the work is SPLIT across the workers (particles in the Expectation step, classes in the Maximization step), NOT repeated. Each worker's 'device 0' is that worker's own card inside its private CUDA_VISIBLE_DEVICES world — the CRYOFLOW_RANK_BIND receipts name the physical cards (t348)\nCRYOFLOW_NOTE: 5672 particle ref(s) verified against their stacks' own MRC headers — every image number sits within its stack's size (the readMRC \"exceeds stack size\" door) (the star was read from the local copy this dispatch uploads) · reference sampling pre-flight did not run (no _rlnImagePixelSize/_rlnImageSize in the first optics group of /home/z/my-project/services/mock-cluster/fs/projects/cryoflow/cmw2kvuyn0000nk9itbp8mx28/rebalance_3kx1uldg/particles_rebalance.star) — RELION's own check decides (t365)\nCRYOFLOW_WALLTIME: this submission requested NO explicit time limit — the partition's DEFAULT walltime applies. If this run is multi-hour, a short default can kill it before its final outputs are written (set a time limit in the connection's Slurm settings, t367)\nCRYOFLOW_RANK_BIND: rank 0 (RELION master — CPU-only: batch dispatch + class reconstruction) -> no card pin; the workers own the cards (t349)\ncryoflow-mock refine: mode=classify2d K=3 particles=5672 iters=12 (from particles_rebalance.star)\ncryoflow-mock refine: REAL particle class averages (t380 cryo polarity)\n it [000]  :   initial random class averages (seed round, t382)\n it [001]  :   R1=0.41 R2=0.31 fsc=0.7 ll=-117.1 avgmax=0.01\n it [002]  :   R1=0.42 R2=0.32 fsc=0.6 ll=-114.2 avgmax=0.02\n it [003]  :   R1=0.43 R2=0.33 fsc=0.5 ll=-111.3 avgmax=0.03\n it [004]  :   R1=0.44 R2=0.34 fsc=0.8 ll=-108.4 avgmax=0.04\n it [005]  :   R1=0.45 R2=0.35 fsc=0.7 ll=-105.5 avgmax=0.05\n it [006]  :   R1=0.46 R2=0.36 fsc=0.6 ll=-102.6 avgmax=0.06\n it [007]  :   R1=0.47 R2=0.37 fsc=0.5 ll=-99.7 avgmax=0.07\n it [008]  :   R1=0.48 R2=0.30 fsc=0.8 ll=-96.8 avgmax=0.08\n it [009]  :   R1=0.40 R2=0.31 fsc=0.7 ll=-93.9 avgmax=0.09\n it [010]  :   R1=0.41 R2=0.32 fsc=0.6 ll=-90.0 avgmax=0.010\n it [011]  :   R1=0.42 R2=0.33 fsc=0.5 ll=-87.1 avgmax=0.011\n it [012]  :   R1=0.43 R2=0.34 fsc=0.8 ll=-84.2 avgmax=0.012\nwrote refine3d_hy4ueq08/run_classes.mrcs + refine3d_hy4ueq08/run_data.star after 12 iterations (5672 particles classified)",
     "logTailErr": "-",
     "logTotalLines": 20,
-    "logTailAt": 1798302527354,
-    "slurmElapsedMs": 15000,
+    "logTailAt": 1798564040030,
+    "slurmElapsedMs": 13000,
     "remoteOutputs": {
      "model_mrc": "/projects/cryoflow/cmw2kvuyn0000nk9itbp8mx28/refine3d_hy4ueq08/run_it012_half1_class001.mrc",
      "half1_mrc": "/projects/cryoflow/cmw2kvuyn0000nk9itbp8mx28/refine3d_hy4ueq08/run_it012_half1_class001.mrc",
@@ -1189,9 +1189,10 @@
      "refine_data_star": "/projects/cryoflow/cmw2kvuyn0000nk9itbp8mx28/refine3d_hy4ueq08/run_it012_data.star"
     },
     "syncedFiles": 148,
-    "syncedBytes": 35875449,
+    "syncedBytes": 29531136,
     "skippedFiles": [],
-    "syncMs": 7629
+    "syncMs": 3951,
+    "note": "1 file(s) downloaded completely but read as right-sized zero-header MRCs through the login node (run_it011_half2_class001.mrc) — t384/t387: that verdict alone no longer convicts the storage. The witness ladder already cross-examined each one against the login node's O_DIRECT view and re-pulled after dropping its stale pages; these are the files that stayed corrupt AFTER that heal, so either the bytes are really zero on the storage or the ladder could not run (no python3 on the login node). The storage is only convicted when a compute node's own read of the SAME file also says zero — the automatic storage diagnostic (t370) now witnesses the suspect file from a compute node and speaks its verdict in the log (t384)"
    },
    "result": "REMOTE[cryo@127.0.0.1 · relion/5.0.1]: refine3d exited 0 · 5,672 particles"
   },
@@ -1204,14 +1205,14 @@
    "workdir": "/home/z/my-project/data/relion/cmw2kvuyn0000nk9itbp8mx28/maskcreate_dw0ctozx",
    "logFile": "/home/z/my-project/data/relion/cmw2kvuyn0000nk9itbp8mx28/maskcreate_dw0ctozx/run.out",
    "errFile": "/home/z/my-project/data/relion/cmw2kvuyn0000nk9itbp8mx28/maskcreate_dw0ctozx/run.err",
-   "startedAt": "2026-12-26T16:28:56.900Z",
+   "startedAt": "2026-12-29T17:07:29.207Z",
    "outputs": {
     "mask_mrc": "/home/z/my-project/data/relion/cmw2kvuyn0000nk9itbp8mx28/maskcreate_dw0ctozx/mask.mrc"
    },
    "done": true,
    "exitCode": 0,
    "remote": {
-    "connectionId": "conn-my4mbyk5",
+    "connectionId": "conn-my8x9szz",
     "connectionName": "Mock Cluster",
     "host": "127.0.0.1:3022",
     "user": "cryo",
@@ -1223,16 +1224,16 @@
     "slurmId": "9",
     "gpusRequested": 6,
     "phase": "running",
-    "bootId": "6c2bc61d-6071-4a71-b3e4-d0f81d8e5bc0",
-    "dispatchClusterSec": 1798302536,
+    "bootId": "913b1a91-3622-4275-bed8-420230e7c69d",
+    "dispatchClusterSec": 1798564049,
     "slurmState": "COMPLETED",
-    "dispatchedAtEpoch": 1798302537,
+    "dispatchedAtEpoch": 1798564049,
     "stagedBytes": 0,
     "stagedMs": 0,
     "logTailOut": "-\ncryoflow-mock mask_create: refine3d_hy4ueq08/run_it012_half1_class001.mrc -> maskcreate_dw0ctozx/mask.mrc (64x64x64, lowpass 15 A, soft edge 8 px, mode 2 float32)\nDone -- soft mask written (mask.mrc)",
     "logTailErr": "-",
     "logTotalLines": 2,
-    "logTailAt": 1798302546782,
+    "logTailAt": 1798564057881,
     "slurmElapsedMs": 0,
     "remoteOutputs": {
      "mask_mrc": "/projects/cryoflow/cmw2kvuyn0000nk9itbp8mx28/maskcreate_dw0ctozx/mask.mrc"
@@ -1240,7 +1241,7 @@
     "syncedFiles": 3,
     "syncedBytes": 1049800,
     "skippedFiles": [],
-    "syncMs": 131
+    "syncMs": 156
    },
    "result": "REMOTE[cryo@127.0.0.1 · relion/5.0.1]: soft-edged mask created"
   },
@@ -1253,7 +1254,7 @@
    "workdir": "/home/z/my-project/data/relion/cmw2kvuyn0000nk9itbp8mx28/postprocess_ubxcuo5s",
    "logFile": "/home/z/my-project/data/relion/cmw2kvuyn0000nk9itbp8mx28/postprocess_ubxcuo5s/run.out",
    "errFile": "/home/z/my-project/data/relion/cmw2kvuyn0000nk9itbp8mx28/postprocess_ubxcuo5s/run.err",
-   "startedAt": "2026-12-26T16:29:07.942Z",
+   "startedAt": "2026-12-29T17:07:39.825Z",
    "outputs": {
     "map_mrc": "/home/z/my-project/data/relion/cmw2kvuyn0000nk9itbp8mx28/postprocess_ubxcuo5s/postprocess.mrc",
     "postprocess_star": "/home/z/my-project/data/relion/cmw2kvuyn0000nk9itbp8mx28/postprocess_ubxcuo5s/postprocess.star"
@@ -1261,7 +1262,7 @@
    "done": true,
    "exitCode": 0,
    "remote": {
-    "connectionId": "conn-my4mbyk5",
+    "connectionId": "conn-my8x9szz",
     "connectionName": "Mock Cluster",
     "host": "127.0.0.1:3022",
     "user": "cryo",
@@ -1273,16 +1274,16 @@
     "slurmId": "10",
     "gpusRequested": 6,
     "phase": "running",
-    "bootId": "6c2bc61d-6071-4a71-b3e4-d0f81d8e5bc0",
-    "dispatchClusterSec": 1798302547,
+    "bootId": "913b1a91-3622-4275-bed8-420230e7c69d",
+    "dispatchClusterSec": 1798564059,
     "slurmState": "COMPLETED",
-    "dispatchedAtEpoch": 1798302548,
+    "dispatchedAtEpoch": 1798564060,
     "stagedBytes": 0,
     "stagedMs": 0,
     "logTailOut": "-\ncryoflow-mock postprocess: refine3d_hy4ueq08/run_it012_half1_class001.mrc + mask.mrc @ 3.54 A/px\nAuto-sharpening: B-factor -62.4 A^2 applied\nFinal resolution: 7.79 Angstroms (FSC=0.143)\nWrote postprocess_ubxcuo5s/postprocess.mrc, postprocess_ubxcuo5s/postprocess.star, postprocess_ubxcuo5s/postprocess_mask.mrc",
     "logTailErr": "-",
     "logTotalLines": 4,
-    "logTailAt": 1798302553378,
+    "logTailAt": 1798564062691,
     "slurmElapsedMs": 0,
     "remoteOutputs": {
      "map_mrc": "/projects/cryoflow/cmw2kvuyn0000nk9itbp8mx28/postprocess_ubxcuo5s/postprocess.mrc",
@@ -1291,7 +1292,7 @@
     "syncedFiles": 5,
     "syncedBytes": 2102658,
     "skippedFiles": [],
-    "syncMs": 217
+    "syncMs": 341
    },
    "result": "REMOTE[cryo@127.0.0.1 · relion/5.0.1]: sharpened map · FSC(0.143) = 7.79 Å"
   },
