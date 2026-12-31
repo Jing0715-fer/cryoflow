@@ -51,6 +51,7 @@
 import { chromium } from "playwright";
 import { execSync } from "node:child_process";
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import { editEngineState } from "./t348-lib.mjs"; // t903 — the reach batch four: inject and un-inject speak the merge-write primitive (two-key intents, atomic rename), never the whole-file rewrite
 import { installOriginDoor } from "./lib/qa-origin.mjs";
 installOriginDoor();
 
@@ -310,17 +311,22 @@ try {
   });
 
   // inject round records — the baseline is the ORIGINAL snapshot each time
-  // (only the two witness keys are touched; the rest of the world stands)
+  // (only the two witness keys are touched; the rest of the world stands).
+  // t903, the reach batch four: the two-key intent rides the primitive's
+  // fresh-read re-apply — a record the engine lands mid-round survives
+  // where the whole-file rewrite (snapshot + two keys, written back whole)
+  // would have buried it.
   const inject = (wantLive, wantDead) => {
     if (!stateSnapshot) stateSnapshot = readFileSync(STATE_FILE, "utf8");
-    const obj = JSON.parse(stateSnapshot);
-    const put = (id, on) => {
-      if (on) obj[id] = record(id);
-      else if (!(id in JSON.parse(stateSnapshot))) delete obj[id]; // only delete keys we added
-    };
-    put(realJobId, wantLive);
-    put(deadId, wantDead);
-    writeFileSync(STATE_FILE, JSON.stringify(obj, null, 2));
+    const baseline = JSON.parse(stateSnapshot);
+    editEngineState((st) => {
+      const put = (id, on) => {
+        if (on) st[id] = record(id);
+        else if (!(id in baseline)) delete st[id]; // only delete keys we added
+      };
+      put(realJobId, wantLive);
+      put(deadId, wantDead);
+    });
   };
 
   // t411 — the dialog seeds its selection to connections[0], not to the
@@ -407,14 +413,17 @@ try {
   } catch { /* already gone */ }
   try {
     if (stateSnapshot) {
+      // t903, the reach batch four: the same key-wise restore through the
+      // primitive — the baseline value where one existed, a delete where
+      // none did, and the engine's own mid-ride records untouched.
       const snap = JSON.parse(stateSnapshot);
-      const cur = stateRuns();
-      for (const id of [realJobId, deadId]) {
-        if (!id) continue;
-        if (id in snap) cur[id] = snap[id]; // restore the baseline value
-        else delete cur[id];                // remove a key we added
-      }
-      writeFileSync(STATE_FILE, JSON.stringify(cur, null, 2));
+      editEngineState((st) => {
+        for (const id of [realJobId, deadId]) {
+          if (!id) continue;
+          if (id in snap) st[id] = snap[id]; // restore the baseline value
+          else delete st[id];                // remove a key we added
+        }
+      });
     }
   } catch { /* nothing injected */ }
 }

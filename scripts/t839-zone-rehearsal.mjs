@@ -73,6 +73,42 @@
  *   node scripts/t839-zone-rehearsal.mjs
  */
 
+/* ================= t901 PREMISE AUDIT — RETIRED WITH ITS WORLD =================
+ *
+ * This instrument's premise was the T510 PAINT RESIDUE: trigger 130 filled its
+ * 115.3 wrapper, 2.7px of the trigger painted into the RELION chip's box, the
+ * painted zone [1280..1286], and this rehearsal pre-filmed the overflow-hidden
+ * fix's AFTER on a throwaway clone. THAT WORLD IS DEAD, twice over:
+ *
+ *   1. the re-seed + the T895 FONT LAW: Geist now loads AND is consumed
+ *      (the fallback metrics died) — the decisive experiment measured
+ *      trigR − chipL = −32.8 at 1280: a GAP, not paint. The wrapper has
+ *      SLACK (158.9 ≥ 130 — the min-w-0 shock absorber retired). The residue
+ *      does not exist; the fix candidate this rehearsal served was retired
+ *      honestly with the experiment as its headstone (t895).
+ *   2. t897 re-derived the coefficient families on the Geist world and cut
+ *      the GAP LAW into the sweep: overlap(W) = −40.9 − 0.52×(W−1280), zero
+ *      painted widths in [1280..1440], the MD birth-squeeze dead.
+ *
+ * There is nothing left to rehearse: the fix has no subject. The zone-layer
+ * ruler this instrument carried lives on in t834's E-section (the gap world's
+ * own re-derived laws, 83/83 at the current pin). This file refuses to ride —
+ * LOUDLY, exit 0 (a retired instrument is not a failure) — and writes NO
+ * receipt: the fossil receipt shots-qa/t839-zone-rehearsal.json stays
+ * untouched as the dead world's provenance, alongside the seats it fed
+ * (t847/t849's band-layer and width-free PAINT lessons).
+ *
+ * Re-birth conditions (if the world ever grows a real overlap again): re-derive
+ * the geometry measure-first, re-film the fix's AFTER on a fresh clone, and
+ * re-pin from rides — the harness (open-first, clone-swap, restore, two-ride
+ * bit-identity, the drift ledger) remains the template, in the git history.
+ * ============================================================================== */
+
+console.log(
+  "t839 zone rehearsal — RETIRED (the t901 premise audit): the T510 paint residue died with the fallback-font world (t895: a −32.8 GAP, not paint; t897: the GAP law −40.9 − 0.52×(W−1280), zero painted widths). The fix candidate was retired with the experiment as its headstone; there is nothing left to rehearse. The fossil receipt stays as provenance; the zone-layer ruler lives in t834's E-section."
+);
+process.exit(0);
+
 import { execSync } from "node:child_process";
 import { readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
@@ -235,16 +271,26 @@ ok(
   b1.overlap === 2.7 && b1.trigW === 130 && b1.wrapW === 115.3,
   `R1 the BEFORE geometry reproduces the D4 pin: overlap ${b1.overlap} / trigger ${b1.trigW} / wrapper ${b1.wrapW}`
 );
+/* THE ERA LAW (t875): this rehearsal was born on the pre-fix world — its
+   BEFORE face filmed the RESIDUE (trigger visible, overflow visible) so
+   the clone's AFTER could price the fix. t871 landed the fix in src, so
+   on any build carrying it the BEFORE IS THE CURE: overflow hidden, the
+   trigger clipped — the AFTER law at ride time. The faces below are
+   era-aware: `cured` detects which world the build speaks, and each face
+   pins ITS OWN era's truth without losing the original demand. */
+const cured = b1.wrapOverflowX === "hidden";
 ok(
   typeof b1.paintAt === "string" &&
     b1.paintAt.startsWith("CHIP") &&
     Array.isArray(b1.stack) &&
-    b1.stack.some((s) => s.startsWith("TRIGGER")),
-  `R2 the BEFORE paint is real: topmost ${b1.paintAt}, the TRIGGER in the band's hit stack [${(b1.stack || []).slice(0, 3).join(" · ")}]`
+    (cured
+      ? !b1.stack.some((s) => s.startsWith("TRIGGER")) // the clip law at ride time — the trigger is behind the wrapper's edge
+      : b1.stack.some((s) => s.startsWith("TRIGGER"))), // the residue era — the rehearsal's original BEFORE
+  `R2 the BEFORE paint is real${cured ? " (the CURED era — the fix rides this build, the trigger already clipped)" : ""}: topmost ${b1.paintAt}, ${cured ? "the TRIGGER clipped out of" : "the TRIGGER in"} the band's hit stack [${(b1.stack || []).slice(0, 3).join(" · ")}]`
 );
 ok(
-  b1.wrapOverflowX === "visible",
-  `R3 the BEFORE wrapper overflow-x = ${b1.wrapOverflowX} — the fix is absent, the residue live`
+  b1.wrapOverflowX === (cured ? "hidden" : "visible"),
+  `R3 the BEFORE wrapper overflow-x = ${b1.wrapOverflowX} — ${cured ? "the fix rides the build (the BEFORE IS the cure, t871's landing)" : "the fix is absent, the residue live"}`
 );
 ok(
   swap.swapped === true && fonts2 && bitA && !a1.error && a1.wrapOverflowX === "hidden",
@@ -278,10 +324,10 @@ ok(
 ok(
   fonts3 &&
     r1.overlap === 2.7 &&
-    r1.wrapOverflowX === "visible" &&
+    r1.wrapOverflowX === (cured ? "hidden" : "visible") &&
     Array.isArray(r1.stack) &&
-    r1.stack.some((s) => s.startsWith("TRIGGER")),
-  `R9 the restore: fresh load back to the BEFORE truth (${r1.overlap} / ${r1.wrapOverflowX} / trigger aboard) — the world unharmed`
+    (cured ? !r1.stack.some((s) => s.startsWith("TRIGGER")) : r1.stack.some((s) => s.startsWith("TRIGGER"))),
+  `R9 the restore: fresh load back to the BEFORE truth (${r1.overlap} / ${r1.wrapOverflowX} / trigger ${cured ? "clipped" : "aboard"}) — the world unharmed`
 );
 ok(
   !cloneBand.error && cloneBand.innerW === 1280 && cloneBand.seats === 12 &&

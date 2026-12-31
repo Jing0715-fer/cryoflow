@@ -52,6 +52,7 @@
 import { chromium } from "playwright";
 import { execSync } from "node:child_process";
 import { readFileSync, writeFileSync } from "node:fs";
+import { editEngineState } from "./t348-lib.mjs";
 import { installOriginDoor } from "./lib/qa-origin.mjs";
 installOriginDoor();
 
@@ -95,15 +96,19 @@ const stateRuns = () => {
   }
 };
 const writeStateRuns = (runs) => {
-  const raw = JSON.parse(readFileSync(STATE_FILE, "utf8"));
-  const next = raw.runs ? { ...raw, runs } : runs;
-  writeFileSync(STATE_FILE, JSON.stringify(next, null, 2));
+  // t900 reach migration: the whole-file write became the merge-write
+  // cure's own set intent — the fresh-read re-apply preserves any record
+  // another writer lands mid-span (the t899 primitive at the seat).
+  editEngineState((st) => {
+    for (const [k, v] of Object.entries(runs)) st[k] = v;
+  });
 };
 
 const PAN_CONN = `qa-t295-${Date.now().toString(36)}`;
 const DEAD = [1, 2, 3].map((n) => `t295dead${n}${Date.now().toString(36)}`);
 const connIds = [];
 let snap0 = null; // the pre-suite state file truth (finally restores it)
+const suiteKeys = []; // t903 — the reach batch four: the keys the suite itself injected — the cleanup's surgical un-inject walks exactly these
 
 try { execSync("pkill -f agent-browser"); } catch { /* none running */ }
 await sleep(500);
@@ -296,6 +301,7 @@ try {
   runs[aliveJobs[1].id] = mkRec(aliveJobs[1].id, "2026-09-04T08:00:00Z", "t295: LIVE demo job 2's record");
   runs[DEAD[2]] = mkRec(DEAD[2], "2026-09-05T08:00:00Z", "t295: dead record 3 (newest)");
   writeStateRuns(runs);
+  suiteKeys.push(DEAD[0], aliveJobs[0].id, DEAD[1], aliveJobs[1].id, DEAD[2]);
   must(Object.keys(stateRuns()).filter((k) => k === DEAD[0] || k === DEAD[1] || k === DEAD[2]).length === 3,
     "three dead records injected into the GLOBAL state file");
 
@@ -487,11 +493,23 @@ try {
       await fetch(`${BASE}/api/remote/connections/${cid}`, { method: "DELETE", headers: SH });
     } catch { /* best effort */ }
   }
-  // the suite manufactures its own scenario; it digs its own grave shut
+  // the suite manufactures its own scenario; it digs its own grave shut —
+  // t903, the reach batch four: the grave is dug KEY-WISE now. The old
+  // byte-whole restore wrote the pre-suite snapshot back over the whole
+  // ledger — every record the engine landed during the suite's run would
+  // have been buried. The surgical un-inject returns exactly the suite's
+  // own keys (suiteKeys) to their pre-suite truth — the baseline value
+  // where one existed, a delete where none did — and keeps the world's own.
   if (snap0) {
     try {
-      writeFileSync(STATE_FILE, snap0);
-      console.log("  (cleanup) state file restored to the pre-suite truth");
+      const baseline = JSON.parse(snap0);
+      editEngineState((st) => {
+        for (const id of suiteKeys) {
+          if (id in baseline) st[id] = baseline[id];
+          else delete st[id];
+        }
+      });
+      console.log(`  (cleanup) the suite's own ${suiteKeys.length} record(s) returned to the pre-suite truth (key-wise)`);
     } catch { /* best effort */ }
   }
   await sleep(1500);

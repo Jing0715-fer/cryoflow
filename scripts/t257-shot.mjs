@@ -3,6 +3,13 @@
 import { chromium } from "playwright";
 import { execSync } from "node:child_process";
 import { existsSync, readFileSync, writeFileSync, mkdirSync } from "node:fs";
+// t905 — the reach batch five: the probe's record injection speaks the
+// merge-write primitive (t899), never the whole-file rewrite. The t332
+// verse: the primitive rides THIS file's own lane — the seat reads the
+// ledger by the CWD-RELATIVE spelling, so CF_ROOT defaults to the cwd
+// (an explicit CF_ROOT from the rider still wins).
+process.env.CF_ROOT ||= process.cwd();
+const { editEngineState } = await import("./t348-lib.mjs");
 import path from "node:path";
 import { installOriginDoor } from "./lib/qa-origin.mjs";
 installOriginDoor();
@@ -39,11 +46,15 @@ const mk = await fetch(`${BASE}/api/jobs`, { method: "POST", headers: { "Content
 const probe = (await mk.json()).job;
 const probeWd = `/home/z/my-project/data/relion/${probe.projectId}/refine3d_shot`;
 mkdirSync(probeWd, { recursive: true });
-st[probe.id] = { jobId: probe.id, projectId: probe.projectId, type: "refine3d", pid: null,
-  cmd: `mpirun -n 3 relion_refine_mpi --i particles.star --ref ${refPath} --ini_high 30 --sym C1 --o run`,
-  workdir: probeWd, logFile: probeWd + "/run.out", errFile: probeWd + "/run.err",
-  startedAt: new Date().toISOString(), outputs: {}, done: true, exitCode: 0 };
-writeFileSync("data/engine-state.json", JSON.stringify(st, null, 2));
+// t905 — the reach batch five: ONE-KEY intent (the probe record alone); the
+// primitive re-applies it on a fresh read at write time, so a record the
+// engine lands mid-walk survives the inject.
+editEngineState((s) => {
+  s[probe.id] = { jobId: probe.id, projectId: probe.projectId, type: "refine3d", pid: null,
+    cmd: `mpirun -n 3 relion_refine_mpi --i particles.star --ref ${refPath} --ini_high 30 --sym C1 --o run`,
+    workdir: probeWd, logFile: probeWd + "/run.out", errFile: probeWd + "/run.err",
+    startedAt: new Date().toISOString(), outputs: {}, done: true, exitCode: 0 };
+});
 execSync(
   `DATABASE_URL="file:/home/z/my-project/db/cryoflow.db" node -e "const {PrismaClient}=require('@prisma/client');const p=new PrismaClient();p.job.update({where:{id:process.argv[1]},data:{status:'completed',progress:100}}).then(()=>{console.log('flipped');return p.\\$disconnect();}).catch(e=>{console.error(e.message);process.exit(1);});" ${probe.id}`,
   { cwd: "/home/z/my-project", encoding: "utf8" });

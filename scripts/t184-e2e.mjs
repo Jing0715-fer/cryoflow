@@ -20,11 +20,13 @@
  * Probe layers:
  *   S  baseline world (roster 15, profiles reachable, expected root
  *      resolved from the SERVER's CRYOFLOW_DATA_DIR via /proc when present)
- *   X  source oracles — after a conservative comment-strip: exactly two
- *      process.cwd() in the whole src tree (paths.ts definition + glob.ts
- *      documented anchor), exactly ONE join(DATA_DIR,"relion"), the HPC
- *      layer importing the contract names, the healing installed at the
- *      read boundary
+ *   X  source oracles — after a conservative comment-strip: every
+ *      process.cwd() in the whole src tree rides the SANCTIONED LEDGER
+ *      (paths.ts definition + glob.ts pattern base + the t891/vitals-era
+ *      sanctioned sites, each named with its scar — the t904 re-key;
+ *      an unnamed site is the disease's return), exactly ONE
+ *      join(DATA_DIR,"relion"), the HPC layer importing the contract
+ *      names, the healing installed at the read boundary
  *   B  live wire — every profile's localRoot EQUALS the override-honoring
  *      string (pre-fix it named the standalone ghost); the classes workdir
  *      boundary rejects outside paths; dashboard console clean; and the
@@ -33,8 +35,11 @@
  *      server answers "Waiting for upstream output", the healed server
  *      resolves through the contract name and builds the script
  *   Z  restore proof — roster identity, engine-state.json restored
- *      byte-for-byte, symlink back, probe fixtures deleted, read-only
- *      registry never written
+ *      semantically (parse-both-sides deep-compare — the t904
+ *      re-derivation: the merge-write primitive's atomic rename may
+ *      reformat, so the MEANING is the contract, not the bytes),
+ *      symlink back, probe fixtures deleted, read-only registry never
+ *      written
  */
 import { installOriginDoor } from "./lib/qa-origin.mjs";
 installOriginDoor(); // t709 — the reader-door routes (hpc/sbatch dry-run) reject headerless clients (the door's language)
@@ -148,11 +153,36 @@ for (const [p, code] of Object.entries(codeOf)) {
   if (n > 0) cwdSites.push({ p, n });
 }
 const cwdTotal = cwdSites.reduce((a, s) => a + s.n, 0);
-must(cwdTotal === 2, `X1 process.cwd() after strip = 2 across the whole src tree (${cwdTotal}: ${cwdSites.map((s) => `${s.p}×${s.n}`).join(", ")})`);
+// t904 — the re-key that cannot rot (the t184 law's own verse: fix the fruit
+// AND re-key the instrument). The old bare count (=2) went stale as the tree
+// legitimately grew: the world-vitals era's walk-up instruments (diagnostics),
+// the t891 launcher-cured trap (db-world) and the wrapper's resolution order
+// (denoise-pairs) each arrived WITH their sanction comments — sanctioned
+// evolution, not the cwd disease's return. X1 now pins the SANCTIONED
+// LEDGER: every site must be named here with its sanction, and any site
+// outside the ledger (or a count drift at a named one) is the disease's
+// return. A new site earns its entry by carrying its scar comment at the
+// birthplace — an unnamed site is a red, never a silent pass.
+const CWD_LEDGER = {
+  "src/lib/paths.ts": { n: 1, why: "the definition anchor — PROJECT_ROOT itself" },
+  "src/lib/relion/glob.ts": { n: 1, why: "the request-scoped pattern base (Task 184 anchor audit)" },
+  "src/lib/db-world.ts": { n: 2, why: "the t891 launcher-cured trap (prod-3001.sh pins CRYOFLOW_DB_URL)" },
+  "src/lib/diagnostics.ts": { n: 4, why: "the walk-up instruments (bounded hops to .next / stamp / probe anchors)" },
+  "src/app/api/jobs/[id]/denoise-pairs/route.ts": { n: 1, why: "the wrapper's own resolution order (third candidate)" },
+};
+const cwdActual = Object.fromEntries(cwdSites.map((s) => [s.p, s.n]));
+const cwdUnknown = cwdSites.filter((s) => !CWD_LEDGER[s.p]);
+const cwdDrifted = Object.entries(CWD_LEDGER).filter(([p, l]) => cwdActual[p] !== l.n);
+must(
+  cwdUnknown.length === 0 && cwdDrifted.length === 0,
+  `X1 process.cwd() ledger — every site named & sanctioned (${cwdTotal} total: ${cwdSites.map((s) => `${s.p}×${s.n}`).join(", ")})` +
+    (cwdUnknown.length ? ` — UNSANCTIONED (carry a scar comment, then earn a ledger entry): ${cwdUnknown.map((s) => s.p).join(", ")}` : "") +
+    (cwdDrifted.length ? ` — DRIFTED: ${cwdDrifted.map(([p, l]) => `${p} has ${cwdActual[p] ?? 0}, ledger says ${l.n}`).join("; ")}` : "")
+);
 must(
   cwdSites.some((s) => s.p === "src/lib/paths.ts") &&
     cwdSites.some((s) => s.p === "src/lib/relion/glob.ts"),
-  "X2 the two cwd anchors are paths.ts (definition) and glob.ts (relative-pattern base)"
+  "X2 the definition anchor (paths.ts) and the pattern base (glob.ts) still ride the tree"
 );
 
 const joinSites = [];
@@ -232,9 +262,24 @@ try {
   const dataLink = path.join(REPO, ".next", "standalone", "data");
   const linkAlive = existsSync(dataLink);
   must(linkAlive, "B5 stage precondition: standalone data symlink present");
-  if (linkAlive) {
+  // t904 — the reach batch four's finish: the scenario write and its
+  // restore speak the merge-write primitive (t899), not the whole-file
+  // rewrite the census clobber rode. The t332 verse applies: the primitive
+  // rides THIS file's own lane — CF_ROOT derived from the seat's DATA_DIR
+  // BEFORE the dynamic import, so an override lane stays the override lane
+  // and the default lane stays the repo lane. The primitive can only speak
+  // a `<root>/data/engine-state.json` lane; anything else refuses here
+  // (named drift, never a silent wrong-lane write).
+  const primitiveLane = path.basename(DATA_DIR) === "data";
+  must(primitiveLane, `B5b stage lane: the primitive speaks <root>/data only (DATA_DIR=${DATA_DIR})`);
+  if (linkAlive && primitiveLane) {
+    process.env.CF_ROOT = path.dirname(DATA_DIR);
+    const { editEngineState } = await import("./t348-lib.mjs");
     const origBytes = readFileSync(statePath);
     let fixtureFile = null;
+    let injected = false;
+    let providerId = null;
+    let origOutputs; // the pre-stage outputs shape (may be undefined)
     try {
       const runs = JSON.parse(origBytes.toString("utf8"));
       const motioncorrId = completedJobs.find((j) => j.type === "motioncorr")?.id;
@@ -244,7 +289,7 @@ try {
       // graph so the stage never guesses lineage from job order
       const edges = (await (await fetch(BASE + "/api/edges")).json()).edges ?? [];
       const intoMotioncorr = edges.filter((e) => String(e.toJobId ?? e.to) === motioncorrId);
-      const providerId = intoMotioncorr
+      providerId = intoMotioncorr
         .map((e) => String(e.fromJobId ?? e.from))
         .find((id) => runs[id]?.type === "import" && runs[id]?.done && runs[id]?.exitCode === 0);
       must(!!providerId, `B7 stage precondition: the wired import provider record is done (${providerId ?? "none"})`);
@@ -254,8 +299,16 @@ try {
         // the two spellings name the same inode only while the symlink lives
         const cleanStar = String(rec.workdir) + "/micrographs.star";
         const fossilStar = cleanStar.replace(DATA_DIR, path.join(REPO, ".next", "standalone", "data"));
-        rec.outputs = { ...(rec.outputs ?? {}), micrographs_star: fossilStar };
-        writeFileSync(statePath, JSON.stringify(runs));
+        // t904 — the scenario write is a ONE-KEY intent (the fossil field
+        // alone); the primitive re-applies it on a fresh read at write time,
+        // so a record the engine lands mid-stage survives the inject — the
+        // old read-modify-WHOLE-WRITE buried them.
+        editEngineState((st) => {
+          const live = st[providerId];
+          origOutputs = live.outputs;
+          live.outputs = { ...(live.outputs ?? {}), micrographs_star: fossilStar };
+        });
+        injected = true;
         writeFileSync(cleanStar, "# STAR (t184 fossil-healing stage fixture)\nloop_\n_rlnMicrographName\nmic_001.mrc\nmic_002.mrc\n");
         fixtureFile = cleanStar;
 
@@ -288,11 +341,48 @@ try {
         must(restored, "B11 stage restore: symlink back in place");
       }
     } finally {
-      writeFileSync(statePath, origBytes);
+      if (injected) {
+        // t904 — the restore is the SURGICAL un-forge (the t152 verse): the
+        // old byte-whole `writeFileSync(statePath, origBytes)` buried every
+        // record the engine landed mid-stage. The primitive restores exactly
+        // the injected fossil's absence; the world keeps its own. The
+        // presence guard STAYS (the lane must parse before the primitive
+        // touches it — a momentary corrupt lane would be "applied" to an
+        // empty world): no parse, no call.
+        let laneParses = false;
+        try { laneParses = !!JSON.parse(readFileSync(statePath, "utf8")); } catch { laneParses = false; }
+        if (laneParses) {
+          editEngineState((st) => {
+            const rec = st[providerId];
+            if (!rec) return;
+            if (origOutputs === undefined) {
+              // the absent shape restored — our fossil alone leaves; keys the
+              // world landed mid-stage stay (the surgical law)
+              if (rec.outputs && Object.keys(rec.outputs).length === 1 && rec.outputs.micrographs_star !== undefined) {
+                delete rec.outputs;
+              } else if (rec.outputs) {
+                delete rec.outputs.micrographs_star;
+              }
+            } else if (rec.outputs) {
+              rec.outputs = origOutputs; // the pre-stage shape, exactly
+            }
+          });
+        }
+      }
       if (fixtureFile) rmSync(fixtureFile, { force: true });
     }
-    stage.ok = readFileSync(statePath).equals(origBytes) && existsSync(dataLink);
-    must(stage.ok, "B12 stage restore: engine-state.json byte-identical, fixture deleted");
+    // t904 — B12 re-derived to SEMANTIC identity (the deferred pair's design
+    // question, answered): the primitive's atomic rename may reformat the
+    // ledger, so the bytes are no longer the contract — the MEANING is.
+    // Parse both sides, deep-compare.
+    let semanticSame = false;
+    try {
+      semanticSame =
+        JSON.stringify(JSON.parse(readFileSync(statePath, "utf8"))) ===
+        JSON.stringify(JSON.parse(origBytes.toString("utf8")));
+    } catch { semanticSame = false; }
+    stage.ok = semanticSame && existsSync(dataLink);
+    must(stage.ok, "B12 stage restore: engine-state.json semantically identical, fixture deleted");
   }
 } catch (e) {
   must(false, `B5-B12 private stage crashed: ${e.message}`);

@@ -39,7 +39,7 @@
 // Run: node scripts/t152-e2e.mjs   (server on :3000, fresh build REQUIRED)
 import { chromium } from "playwright";
 import { execSync, spawn } from "child_process";
-import { readFileSync, writeFileSync } from "fs";
+import { editEngineState } from "./t348-lib.mjs"; // t903 — the reach batch three: forge and un-forge speak the merge-write primitive (one-key intents, atomic rename), never the whole-file rewrite
 import { installOriginDoor } from "./lib/qa-origin.mjs";
 installOriginDoor();
 
@@ -240,25 +240,27 @@ async function main() {
   await seedFailure(liveJob, "the camera hiccuped (forged-live fixture)");
   // Forge a runs-state record with a LIVE pid — the same layer isRunAlive
   // reads. A `sleep` process guarantees /proc/<pid> exists.
-  const stateBefore = readFileSync(STATE_FILE, "utf8");
   liveProc = spawn("sleep", ["180"], { stdio: "ignore" });
-  const state = JSON.parse(stateBefore);
-  state[liveJob.id] = {
-    jobId: liveJob.id,
-    projectId: liveJob.projectId ?? "",
-    type: liveJob.type,
-    pid: liveProc.pid,
-    cmd: "t152-forged-live (sleep)",
-    workdir: "/tmp/t152-forged",
-    logFile: "/tmp/t152-forged/run.out",
-    errFile: "/tmp/t152-forged/run.err",
-    startedAt: new Date().toISOString(),
-    outputs: {},
-    done: false,
-    exitCode: null,
-    result: null,
-  };
-  writeFileSync(STATE_FILE, JSON.stringify(state, null, 1));
+  // t903 — the reach batch three: the forge is a ONE-KEY intent (the forged
+  // record alone); the primitive re-applies it on a fresh read at write
+  // time, so a record the engine lands mid-phase survives the forge.
+  editEngineState((st) => {
+    st[liveJob.id] = {
+      jobId: liveJob.id,
+      projectId: liveJob.projectId ?? "",
+      type: liveJob.type,
+      pid: liveProc.pid,
+      cmd: "t152-forged-live (sleep)",
+      workdir: "/tmp/t152-forged",
+      logFile: "/tmp/t152-forged/run.out",
+      errFile: "/tmp/t152-forged/run.err",
+      startedAt: new Date().toISOString(),
+      outputs: {},
+      done: false,
+      exitCode: null,
+      result: null,
+    };
+  });
   const liveToast = await waitForToast("T152 Live failed");
   must(!!liveToast, "the failure toast is still on screen for the Retry click");
   await liveToast.getByRole("button", { name: "Retry" }).click();
@@ -274,8 +276,14 @@ async function main() {
     "no \"Job started\" lie was told");
   execSync(`mkdir -p ${OUT}`);
   await p.screenshot({ path: `${OUT}/t152-already-running.png` });
-  // restore the engine state so the forge outlives nothing
-  writeFileSync(STATE_FILE, stateBefore);
+  // t903 — the reach batch three: the restore is now the SURGICAL un-forge
+  // (the old byte-whole `writeFileSync(STATE_FILE, stateBefore)` was the
+  // clobber disease in its purest form — every record the engine landed
+  // during the phase would have been buried by the pre-phase snapshot).
+  // The primitive deletes exactly the forged key; the world keeps its own.
+  editEngineState((st) => {
+    delete st[liveJob.id];
+  });
   await sleep(300);
 
   /* ---------------- Phase D — the inflight branch: silence is the courtesy - */

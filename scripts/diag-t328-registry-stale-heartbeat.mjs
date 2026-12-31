@@ -81,6 +81,7 @@
 
 import { spawn, spawnSync } from "node:child_process";
 import { existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { editEngineState } from "./t348-lib.mjs"; // t903 — the reach batch three: scenario surgery speaks the merge-write primitive, never the whole-file rewrite
 import net from "node:net";
 import os from "node:os";
 import path from "node:path";
@@ -199,23 +200,26 @@ const readRecord = (jobId) => {
   }
 };
 
-/** surgery on the engine's ledger: regress a record to the pre-t324 shape */
+/** surgery on the engine's ledger: regress a record to the pre-t324 shape
+ *  (t903 — the reach batch three: the intent-diff lands only this record on
+ *  a fresh read at write time, atomic rename — the t328 whole-file rewrite
+ *  this seat taught is the disease, the primitive is the cure) */
 const surgeryPreT324 = (jobId) => {
-  const st = JSON.parse(readFileSync(stateFile(), "utf8"));
-  const rec = st[jobId];
-  rec.outputs = {};
-  delete rec.remote.remoteOutputs;
-  delete rec.remote.outputProbeAt;
-  delete rec.remote.outputProbeAbsent;
-  writeFileSync(stateFile(), JSON.stringify(st, null, 2));
+  editEngineState((st) => {
+    const rec = st[jobId];
+    rec.outputs = {};
+    delete rec.remote.remoteOutputs;
+    delete rec.remote.outputProbeAt;
+    delete rec.remote.outputProbeAbsent;
+  });
 };
 
 /** surgery: age the probe stamp out (compress the 10-minute freshness window) */
 const surgeryAgeStamp = (jobId) => {
-  const st = JSON.parse(readFileSync(stateFile(), "utf8"));
-  const rec = st[jobId];
-  delete rec.remote.outputProbeAt;
-  writeFileSync(stateFile(), JSON.stringify(st, null, 2));
+  editEngineState((st) => {
+    const rec = st[jobId];
+    delete rec.remote.outputProbeAt;
+  });
 };
 
 /** the recorded launch command (what the inspector's command line shows) */

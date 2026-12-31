@@ -33,6 +33,7 @@
 
 import { spawn, spawnSync } from "node:child_process";
 import { mkdtempSync, readFileSync, rmSync, writeFileSync, existsSync, appendFileSync } from "node:fs";
+import { editEngineState } from "./t348-lib.mjs"; // t903 — the reach batch three: scenario surgery speaks the merge-write primitive, never the whole-file rewrite
 import net from "node:net";
 import os from "node:os";
 import path from "node:path";
@@ -157,11 +158,14 @@ const readRecord = (jobId) => {
   }
 };
 /** surgery that PRESERVES every other record (t328's whole-file rewrite
- *  pattern, one record at a time) */
+ *  pattern, one record at a time) — t903, the reach batch three: the
+ *  comment's promise is now the primitive's own law. editEngineState
+ *  diffs the caller's intent (this record, and whatever fn touched in the
+ *  map), re-applies it on a FRESH read at write time, and lands the file
+ *  by atomic rename — a record the engine writes mid-surgery survives
+ *  where the whole-file rewrite buried it. */
 const surgeryRecord = (jobId, fn) => {
-  const st = JSON.parse(readFileSync(stateFile(), "utf8"));
-  fn(st[jobId], st);
-  writeFileSync(stateFile(), JSON.stringify(st, null, 2));
+  editEngineState((st) => fn(st[jobId], st));
 };
 
 const mrcHdr = (() => {
