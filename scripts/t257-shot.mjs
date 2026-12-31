@@ -19,17 +19,22 @@ const OUT = "/home/z/my-project/download/shots-qa/t257-reference-card-2x.png";
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
 const jobs0 = (await (await fetch(`${BASE}/api/jobs`)).json()).jobs ?? [];
-const host = jobs0.find((j) => j.name === "QA Refine3D");
+// t908 — the host is derived (the qa-refine-host contract's own tier: the
+// world's one refine3d), the parent map too (the t703 law): the world's
+// own volume, never a history name (orthovol.mrc was one world's spelling).
+import { resolveHostMap } from "./qa-refine-host.mjs";
+const host = jobs0.find((j) => j.type === "refine3d") ?? jobs0.find((j) => j.name === "QA Refine3D");
 const state = JSON.parse(readFileSync("data/engine-state.json", "utf8"));
 const hostWd = state[host.id]?.workdir;
+const PARENT = hostWd ? resolveHostMap(host, hostWd) : null;
 
 const send = await fetch(`${BASE}/api/jobs/${host.id}/outputs/subvolume-job`, {
   method: "POST", headers: { "Content-Type": "application/json" },
-  body: JSON.stringify({ path: "orthovol.mrc", x0: 0.25, x1: 0.75, y0: 0.25, y1: 0.75, z0: 0.25, z1: 0.75 }),
+  body: JSON.stringify({ path: PARENT.rel, x0: 0.25, x1: 0.75, y0: 0.25, y1: 0.75, z0: 0.25, z1: 0.75 }),
 });
 const sent = await send.json();
 const importJob = sent.job;
-const browser = await chromium.launch();
+const browser = await chromium.launch({ args: ["--enable-unsafe-swiftshader"] }) // t908 — the box has no GPU: Chrome deprecated the automatic SwiftShader fallback, and Mol*'s attributed context is refused without the flag (the GL probe named it: Could not create a WebGL rendering context);
 const page = await browser.newPage({ viewport: { width: 1720, height: 940 }, deviceScaleFactor: 2 });
 await page.goto(BASE, { waitUntil: "domcontentloaded" });
 await sleep(2000);

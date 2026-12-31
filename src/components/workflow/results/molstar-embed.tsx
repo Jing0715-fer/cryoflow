@@ -60,6 +60,19 @@ import {
 import { MrcImage } from "./mrc-image";
 import { STATUS_HEX } from "@/lib/status-style";
 import { Color } from "molstar/lib/mol-util/color";
+// t908 — the GL era flag: Mol*'s runtime default flips
+// failIfMajorPerformanceCaveat ON (AllowMajorPerformanceCaveat defaults to
+// false → !false = true in _initViewer), and modern Chrome HONORS the flag
+// — a GPU-less host (this QA box, thin servers, CI) gets its context
+// REFUSED on SwiftShader and the viewer dies at "WebGL does not seem to
+// be available". The volume viewer legitimately runs on software GL
+// (SwiftShader renders the isosurface, slower but real), so the embed
+// says so by name: allow the caveat. Older Chrome ignored the flag —
+// which is why this box's whale rode green for epochs and died the day
+// the browser moved. The combo probe (scripts/t908-gl-combos.mjs) holds
+// the verdict: caveat:false → OK, caveat:true → NULL, every other attrib
+// → OK.
+import { PluginConfig } from "molstar/lib/mol-plugin/config";
 import "molstar/build/viewer/molstar.css";
 
 interface MolStarEmbedProps {
@@ -901,6 +914,11 @@ export default function MolStarEmbed({ jobId, path, name, initialClipBox }: MolS
           render: renderReact18,
           spec: {
             ...DefaultPluginUISpec(),
+            // t908 — the GL era flag (see the import's comment): the viewer
+            // runs on software GL by its own named decision, never by
+            // Chrome's refusal. The config rides the spec ([item, value]
+            // pairs — PluginConfigManager's own shape).
+            config: [[PluginConfig.General.AllowMajorPerformanceCaveat, true]],
             // The structure-behaviors amputation. Every pointer move
             // across the canvas funnels into Loci.normalize / Loci.isEmpty
             // / BoundaryHelper.setFromLoci — and in the PRODUCTION bundle

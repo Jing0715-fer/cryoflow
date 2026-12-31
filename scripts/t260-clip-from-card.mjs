@@ -124,7 +124,7 @@ const hostWd = host ? state[host.id]?.workdir : undefined;
 const parentMap =
   state[host.id]?.outputs?.model_mrc ?? (hostWd ? path.join(hostWd, "run_model.mrc") : undefined);
 
-const browser = await chromium.launch();
+const browser = await chromium.launch({ args: ["--enable-unsafe-swiftshader"] }) // t908 — the box has no GPU: Chrome deprecated the automatic SwiftShader fallback, and Mol*'s attributed context is refused without the flag (the GL probe named it: Could not create a WebGL rendering context);
 const context = await browser.newContext({
   viewport: { width: 1720, height: 940 },
   deviceScaleFactor: 2,
