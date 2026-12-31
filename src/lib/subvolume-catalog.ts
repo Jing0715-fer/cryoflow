@@ -166,3 +166,36 @@ export function cropParentName(
   }
   return parentName;
 }
+
+/**
+ * The crop chain, walked UP (t908 — the shelf's trail face): each hop
+ * re-applies the SAME two-witness law cropParentName carries (the name's
+ * stem chain AND both headers' start fields agree), so the trail is only
+ * as long as its honest hops. A direct crop of the map stops at [];
+ * a crop-of-crop rides ["<parent>"]; deeper shelves ride one name per
+ * hop. The witness's silence at ANY depth (a sibling left the shelf, a
+ * name the stem law refuses, a header that disagrees) ends the walk —
+ * the UI shows only what every pair of headers agreed on, never a guess.
+ * Cycle-guarded by a seen-set (cropParentName's stem law already makes
+ * a cycle unreachable — each parent is strictly stem-shorter — but the
+ * guard keeps the cap honest against future name grammars) and capped
+ * at 16 hops (the soft-link hop cap's own precedent). O(depth × shelf).
+ */
+export function cropChainOf(
+  crop: Pick<SubvolumeCrop, "name" | "dims" | "start">,
+  siblings: ReadonlyArray<Pick<SubvolumeCrop, "name" | "dims" | "start">>
+): string[] {
+  const chain: string[] = [];
+  const seen = new Set<string>([crop.name]);
+  let cur: Pick<SubvolumeCrop, "name" | "dims" | "start"> | undefined = crop;
+  for (let depth = 0; depth < 16 && cur; depth++) {
+    const parent = cropParentName(cur, siblings);
+    if (!parent || seen.has(parent)) break;
+    const entry = siblings.find((s) => s.name === parent);
+    if (!entry) break; // the witness named it; the shelf cannot walk it
+    chain.push(parent);
+    seen.add(parent);
+    cur = entry;
+  }
+  return chain;
+}

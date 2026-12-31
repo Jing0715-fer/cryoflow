@@ -38,7 +38,7 @@ import { downloadBlob } from "@/lib/download";
 import { keptIntervalOf, normalizeInterval } from "@/lib/clip-interval"; // t905 — the slab seat: both clip languages answer to one interval editor
 import { OBLIQUE_SHEET_ANNOTATION, axisIndex, buildObliqueSheetMesh, densityWindow, dimAlong, obliqueAnchorVox, obliqueCutAnnotation, obliqueDepthVox, obliqueDepthVoice, obliqueNormal, obliqueOffsetPctVoice, obliqueSupportVox, sheetLegendOf, voxelAriaText, voxelAnnotation, voxelIndexOf, voxelIntervalReadout, voxelPlaneVoice, voxelSliderVoice, type SheetLegend, type SheetMeshArrays } from "@/lib/voxel-voice"; // t906/t907 — one honest voice: the slice family speaks the voxel address the ortho tiles speak, the oblique cut speaks its depth along its own normal; t1129 — the cut's face rides the lib's anchor word; t1130 — the face's geometry words (densityWindow, buildObliqueSheetMesh) ride the lib too (the t1122 patchBoxRect precedent: geometry the family shares lives where node can ride it); t1131 — the face's legend is MADE of the mesh arrays (sheetLegendOf), never a second ramp
 import { pushContourLevel, readContourHistory, writeContourHistory } from "@/lib/contour-history"; // t1147 — the σ door's memory: the levels the user SETTLED on for THIS map ride back on the next open (the persistence doctrine's own shape: versioned envelope, one off-shape row drops the whole memory, a refusing store degrades to false, absence never written)
-import { cropBoxFractions, cropParentName } from "@/lib/subvolume-catalog"; // t892/t893 — the crop shelf's re-anchor math + provenance witness (the pure well: header geometry in, anchored-box fractions / cut-from name out)
+import { cropBoxFractions, cropChainOf, cropParentName } from "@/lib/subvolume-catalog"; // t892/t893 — the crop shelf's re-anchor math + provenance witness (the pure well: header geometry in, anchored-box fractions / cut-from name out); t908 — cropChainOf walks the chain UP (each hop the same two-witness law, the trail only as long as its honest hops)
 import { downloadText } from "@/lib/download";
 // t197: the profile QC report family moved to @/lib/qc-report — the session
 // QC report is its second consumer, and the lib is the one honest home
@@ -7012,6 +7012,11 @@ export default function MolStarEmbed({ jobId, path, name, initialClipBox }: MolS
                       {cropShelf.crops.map((crop) => {
                         const box = cropFractionsOf(crop);
                         const cutFrom = cropParentName(crop, cropShelf.crops); // t893 — the two-witness provenance (null = silent, never a guess)
+                        // t908 — the chain trail: each ancestor hop is the SAME two-witness law
+                        // re-applied (cropChainOf), so the trail only shows what every pair of
+                        // headers agreed on. Hops past the direct parent are their own doors —
+                        // the same anchorCrop law, one click re-anchors THAT ancestor's box.
+                        const cutChain = cutFrom ? cropChainOf(crop, cropShelf.crops) : [];
                         // t894 — the line is a DOOR (the t139 law: the map leads): the parent is a
                         // shelf sibling with its own anchor geometry, so the provenance line can
                         // walk UP the chain — one click re-anchors the PARENT's box through the same
@@ -7084,8 +7089,8 @@ export default function MolStarEmbed({ jobId, path, name, initialClipBox }: MolS
                                 className="mt-px flex items-center gap-1 pl-0.5 text-violet-700/60 dark:text-violet-300/60"
                                 title={
                                   cutFromBox && cutFromCrop
-                                    ? `The name's stem chain and both headers' start fields agree — this crop was cut from ${cutFrom}'s box. Click to walk up the chain: the parent's box anchors through the same law (its start answers in the grandparent's frame and the re-anchor math cancels it).`
-                                    : `The name's stem chain and both headers' start fields agree — this crop was cut from ${cutFrom}'s box, but the parent's box does not lie inside the map on display, so the chain cannot be walked from here.`
+                                    ? `The name's stem chain and both headers' start fields agree — this crop was cut from ${cutFrom}'s box. Click to walk up the chain: the parent's box anchors through the same law (its start answers in the grandparent's frame and the re-anchor math cancels it).${cutChain.length > 1 ? ` The trail rides ${cutChain.length} verified hops — every ancestor is its own door.` : ""}`
+                                    : `The name's stem chain and both headers' start fields agree — this crop was cut from ${cutFrom}'s box, but the parent's box does not lie inside the map on display, so the chain cannot be walked from here.${cutChain.length > 1 ? ` The trail still names ${cutChain.length} verified hops — the names are honest even where the doors stay shut.` : ""}`
                                 }
                               >
                                 <CornerDownRight className="size-2.5 shrink-0" aria-hidden="true" />
@@ -7106,6 +7111,28 @@ export default function MolStarEmbed({ jobId, path, name, initialClipBox }: MolS
                                     cut from <span className="font-mono">{cutFrom}</span>
                                   </span>
                                 )}
+                                {cutChain.slice(1).map((hop) => {
+                                  const hopCrop = cropShelf.crops.find((c) => c.name === hop);
+                                  const hopBox = hopCrop ? cropFractionsOf(hopCrop) : null;
+                                  return hopBox && hopCrop ? (
+                                    <button
+                                      key={hop}
+                                      type="button"
+                                      data-testid="crop-shelf-provenance-ancestor"
+                                      onClick={() => anchorCrop(hopCrop)}
+                                      className="min-w-0 shrink-0 truncate text-left text-[8.5px] leading-tight transition-colors hover:text-violet-800 dark:hover:text-violet-200 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring"
+                                      title={`Anchor the kept box on ${hop} — the ancestor crop's own geometry (the chain's next hop up; its start answers in ITS parent's frame and the re-anchor math cancels it)`}
+                                      aria-label={`Walk up the crop chain — anchor the kept box on the ancestor crop ${hop}`}
+                                    >
+                                      · itself cut from{" "}
+                                      <span className="font-mono underline decoration-dotted underline-offset-2">{hop}</span>
+                                    </button>
+                                  ) : (
+                                    <span key={hop} className="min-w-0 truncate text-[8.5px] leading-tight" title={`${hop} sits in the chain, but its box does not lie inside the map on display — the name is honest, the door is not open`}>
+                                      · itself cut from <span className="font-mono">{hop}</span>
+                                    </span>
+                                  );
+                                })}
                               </div>
                             )}
                           </li>
