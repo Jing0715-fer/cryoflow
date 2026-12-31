@@ -4,7 +4,7 @@
 // Classes: SAME (rescue == t905, nothing to do) / DIFF-size (candidate jewel, review).
 import { execSync } from 'node:child_process';
 
-const RESCUE = 'rescue-t907-franken';
+const RESCUE = process.argv[2] || 'rescue-t907-franken';
 const MAIN = 'origin/main';
 
 function sh(cmd) {

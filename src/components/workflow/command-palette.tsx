@@ -2313,6 +2313,11 @@ export function CommandPalette() {
       {/* t781 — the promise strip: a fixed-height reciter under the list
           (the keys hint when no row is highlighted — the strip never
           disappears, so filtering never shifts the dialog's layout).
+          t908 — the searching face owns its own row: the counts line
+          rides ABOVE the reciter, so the cap-stand-down arithmetic
+          speaks whenever a query is live, matching rows or not (the
+          N>0 face no longer hides behind the preview reciter). The
+          growth is bounded and named: +1 row for the search session.
           role=status so a screen reader hears the promise as the arrows
           move; the ↵ glyph is decor, the words are the substance. The
           strip is a RECITER, not a mouth: it owns no onSelect, no
@@ -2321,10 +2326,21 @@ export function CommandPalette() {
       <div
         data-palette-preview=""
         role="status"
-        className="flex min-h-9 shrink-0 items-center gap-2 border-t bg-muted/30 px-3 py-1.5 text-xs text-muted-foreground"
+        className="flex min-h-9 shrink-0 flex-col justify-center gap-1 border-t bg-muted/30 px-3 py-1.5 text-xs text-muted-foreground"
       >
+        {paletteSearch ? (
+          <div
+            data-palette-search-counts=""
+            className="flex items-center gap-1.5 text-primary/70"
+          >
+            <Search className="size-3 shrink-0 text-primary/50" aria-hidden="true" />
+            <span className="flex-1 truncate">
+              {filteredCounts.count} of {filteredCounts.total} rows match — the caps stood down, every group's full set rides the index
+            </span>
+          </div>
+        ) : null}
         {preview ? (
-          <>
+          <div className="flex items-center gap-2">
             {preview.thumb ? (
               <img
                 src={preview.thumb}
@@ -2341,15 +2357,8 @@ export function CommandPalette() {
             <span data-palette-preview-hint="" className="min-w-0 flex-1 truncate">
               {preview.hint}
             </span>
-          </>
-        ) : paletteSearch ? (
-          <span
-            data-palette-preview-keys=""
-            className="flex-1 truncate text-primary/70"
-          >
-            {filteredCounts.count} of {filteredCounts.total} rows match — the caps stood down, every group's full set rides the index
-          </span>
-        ) : (
+          </div>
+        ) : paletteSearch ? null : (
           <span data-palette-preview-keys="" className="flex-1 truncate">
             ↑↓ to move · ↵ to run · Esc to close
           </span>

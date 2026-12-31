@@ -98,9 +98,19 @@ must(/s\.filtered\.items\.size/.test(src),
   "the total rides the items map's size (this cmdk has no separate total)");
 must(/rows match — the caps stood down/.test(src),
   "the strip recites the counts and the law while a query is live");
+// t908 — the searching face owns its own row: the counts line rides
+// ABOVE the preview reciter (the N>0 face no longer hides behind the
+// reciter whenever a row matches — the cap-stand-down arithmetic is
+// most relevant exactly then). The old pin (the counts span wearing
+// data-palette-preview-keys + the tint) named the hiding face; the
+// new anchor (data-palette-search-counts) names the row's own slot.
 must(
-  /data-palette-preview-keys=""[^>]*className="flex-1 truncate text-primary\/70"/.test(src),
-  "the searching face wears the primary tint (a distinct state, not the resting keys row)"
+  /data-palette-search-counts=""[^>]*className="flex items-center gap-1\.5 text-primary\/70"/.test(src),
+  "the searching face wears its own row anchor + the primary tint (t908: a distinct row, not the resting keys row)"
+);
+must(
+  /data-palette-search-counts=""[\s\S]{0,400}rows match — the caps stood down/.test(src),
+  "the counts row renders whenever the query is live (matching rows or not — the N>0 face is reachable)"
 );
 must(/↑↓ to move · ↵ to run · Esc to close/.test(src),
   "the resting keys row keeps its verbatim words (the t781 contract's face)");
