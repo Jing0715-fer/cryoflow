@@ -99,11 +99,17 @@ export function expandPattern(
     if (/^[A-Za-z]:$/.test(base)) base += "/";
     else if (posix.startsWith("/") && !base.startsWith("/")) base = "/" + base;
   }
-  // Task 184 anchor audit: this process.cwd() is the ONLY one left outside
-  // paths.ts, and it is a DIFFERENT contract from DATA_DIR — it anchors
-  // RELATIVE user-typed import patterns ("movies/*.mrcs") against the
-  // directory the server was launched from, request-scoped, never persisted.
-  // The data-dir contract (DATA_DIR / RELION_DIR) owns every persistent path.
+  // Task 184 anchor audit — RE-KEYED at t904 (the ledger, not a bare claim):
+  // this process.cwd() is the request-scoped pattern base, a DIFFERENT
+  // contract from DATA_DIR — it anchors RELATIVE user-typed import patterns
+  // ("movies/*.mrcs") against the directory the server was launched from,
+  // never persisted. The data-dir contract (DATA_DIR / RELION_DIR) owns
+  // every persistent path. It is no longer the ONLY cwd site outside
+  // paths.ts — the sanctioned ledger lives in scripts/t184-e2e.mjs (X1):
+  // db-world.ts (the t891 launcher-cured trap), diagnostics.ts (the walk-up
+  // instruments) and the denoise-pairs wrapper each carry their own scar.
+  // A NEW cwd site arrives WITH its sanction comment AND its ledger entry —
+  // an unnamed site is the disease's return.
   const baseDir = path.resolve(base === "" ? process.cwd() : base);
   try {
     if (!statSync(baseDir).isDirectory()) {

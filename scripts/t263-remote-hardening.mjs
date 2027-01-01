@@ -28,6 +28,7 @@
 import { chromium } from "playwright";
 import { execSync } from "node:child_process";
 import { readFileSync, writeFileSync, mkdirSync, rmSync, existsSync, readlinkSync } from "node:fs";
+import { editEngineState } from "./t348-lib.mjs"; // t903 — the reach batch four: the crafted record is a one-key intent through the merge-write primitive, never the whole-file rewrite
 import { Socket } from "node:net";
 import path from "node:path";
 import { worldProtectBasenames, worldSafeRmScript, worldGuardLine } from "./lib/world-safe-cleanup.mjs";
@@ -91,12 +92,14 @@ const stateRuns = () => {
   }
 };
 
-/** Craft one run record into the engine ledger (external writers bust the
- * mtime cache naturally — readRuns re-parses on the next poll). */
+/** Craft one run record into the engine ledger — t903, the reach batch
+ * four: a ONE-KEY intent through the primitive (fresh-read re-apply, atomic
+ * rename); the external write still busts the readRuns mtime cache
+ * naturally, and the engine's own records outside this key survive. */
 function craftRecord(jobId, rec) {
-  const s = JSON.parse(readFileSync(STATE_FILE, "utf8"));
-  s[jobId] = rec; // the file's top level IS the runs map
-  writeFileSync(STATE_FILE, JSON.stringify(s, null, 2));
+  editEngineState((st) => {
+    st[jobId] = rec; // the file's top level IS the runs map
+  });
 }
 
 /** Flip a job row straight in the DB (the restore-gallery precedent: PATCH

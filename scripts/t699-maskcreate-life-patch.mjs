@@ -156,6 +156,23 @@ function putBinary(dir, name, buf) {
 
 console.log("== t699 maskcreate life patch — the last incomplete life completes ==");
 
+// t906 — the wrong-world refusal (the restore-demo-records verse, and
+// t696's twin): this patcher was born for the t531 old-world seed's OWN
+// gap (the maskcreate life whose tail the seeder never finished). On a
+// world where that project tree does not exist the patch has NOTHING to
+// cure — and worse, writing through would CREATE the workdir (mkdirSync
+// below is unconditional), planting an orphan dir under a project id no
+// live world carries (the orphan the reaper's cleanup would name). The
+// honest ride is the named refusal: the disease never lived here, the
+// healer's world runs its own maskcreate tail, and an orphan dir is a
+// worse artifact than a skipped patch. Not a failure — a refusal.
+if (!existsSync(PDIR)) {
+  console.log(
+    `  REFUSED (wrong world): ${path.relative(ROOT, PDIR)} does not exist — the t531 seeder world is not the world on this disk. Creating its workdir here would plant an orphan. Nothing to patch; not a failure. If the old-world seed is ever re-grown, this patcher wakes again.`
+  );
+  process.exit(0);
+}
+
 console.log("-- workdir (workdirFor convention: maskcreate_skcreate)");
 mkdirSync(WD_MASK, { recursive: true });
 putBinary(WD_MASK, "mask.mrc", buildMrcMask(64)); // the lib's exact name (engine L1744/L6955)
@@ -170,29 +187,41 @@ putText(WD_MASK, "run.err", "");
 
 console.log("-- the run record (the layer the summary-leg instruments never see)");
 const STATE = path.join(ROOT, "data/engine-state.json");
+// t905 — the reach batch five: the patch speaks the merge-write primitive
+// (t899), never the whole-file rewrite. The t332 verse applies: the
+// primitive rides THIS file's own world — CF_ROOT set before the dynamic
+// import, so the seat's hardcoded ROOT stays the primitive's ROOT.
+process.env.CF_ROOT = ROOT;
+const { editEngineState } = await import("./t348-lib.mjs");
 const runs = JSON.parse(readFileSync(STATE, "utf8"));
 if (runs[JOB_ID]) {
   console.log("  skip (idempotent): run record already exists");
 } else {
   const wd = (p) => path.join(WD_MASK, p);
-  runs[JOB_ID] = {
-    jobId: JOB_ID,
-    projectId: "cmuwipe6350000demoproject",
-    type: "maskcreate",
-    pid: null,
-    cmd: "seeded:maskcreate",
-    workdir: WD_MASK,
-    logFile: wd("run.log"),
-    errFile: wd("run.err"),
-    startedAt: "2026-10-07T18:35:12.500Z", // the seed session's heartbeat, after initialmodel (t696), fixed for idempotency
-    outputs: {
-      mask_mrc: wd("mask.mrc"),
-    },
-    done: true,
-    exitCode: 0,
-    result: "Mask seeded — soft-edged solvent mask from refine3d's half map · 0/1 volume on disk",
-  };
-  writeFileSync(STATE, JSON.stringify(runs, null, 2));
+  // the mutate keeps its own if-absent guard — a concurrent seeding can
+  // never be stomped (last-wins narrowed to a no-op), and the fresh-read
+  // re-apply means records the engine lands mid-patch survive the patch.
+  editEngineState((st) => {
+    if (!st[JOB_ID]) {
+      st[JOB_ID] = {
+        jobId: JOB_ID,
+        projectId: "cmuwipe6350000demoproject",
+        type: "maskcreate",
+        pid: null,
+        cmd: "seeded:maskcreate",
+        workdir: WD_MASK,
+        logFile: wd("run.log"),
+        errFile: wd("run.err"),
+        startedAt: "2026-10-07T18:35:12.500Z", // the seed session's heartbeat, after initialmodel (t696), fixed for idempotency
+        outputs: {
+          mask_mrc: wd("mask.mrc"),
+        },
+        done: true,
+        exitCode: 0,
+        result: "Mask seeded — soft-edged solvent mask from refine3d's half map · 0/1 volume on disk",
+      };
+    }
+  });
   console.log(`  wrote: engine-state.json entry ${JOB_ID} (cmd seeded:maskcreate)`);
 }
 

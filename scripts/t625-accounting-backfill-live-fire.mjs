@@ -59,6 +59,7 @@ import { PrismaClient } from "@prisma/client";
 import { execFileSync } from "node:child_process";
 import net from "node:net";
 import { readFileSync, writeFileSync, rmSync } from "node:fs";
+import { editEngineState } from "./t348-lib.mjs";
 
 const ROOT = "/home/z/my-project";
 const BASE = "http://localhost:3000";
@@ -114,9 +115,12 @@ const stateRuns = () => {
   }
 };
 const writeStateRuns = (runs) => {
-  const raw = JSON.parse(readFileSync(STATE_FILE, "utf8"));
-  const next = raw.runs ? { ...raw, runs } : runs;
-  writeFileSync(STATE_FILE, JSON.stringify(next, null, 2));
+  // t900 reach migration: the whole-file write became the merge-write
+  // cure's own set intent — the fresh-read re-apply preserves any record
+  // another writer lands mid-span (the t899 primitive at the seat).
+  editEngineState((st) => {
+    for (const [k, v] of Object.entries(runs)) st[k] = v;
+  });
 };
 const patchRecord = (jobId, patch) => {
   const runs = { ...stateRuns() };

@@ -30,8 +30,15 @@ import { installOriginDoor } from "./lib/qa-origin.mjs";
 installOriginDoor(); // t708 — the writers batch: 13 write routes reject headerless clients once the door activates (the t707 both-worlds doctrine)
 import { chromium } from "playwright";
 import { execSync } from "node:child_process";
-import { resolveRefineHost } from "./qa-refine-host.mjs";
+import { resolveRefineHost, resolveHostMap } from "./qa-refine-host.mjs";
 import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+// t905 — the reach batch five: the probe's record injection speaks the
+// merge-write primitive (t899), never the whole-file rewrite. The t332
+// verse: the primitive rides THIS file's own lane — the seat reads the
+// ledger by the CWD-RELATIVE spelling, so CF_ROOT defaults to the cwd
+// (an explicit CF_ROOT from the rider still wins).
+process.env.CF_ROOT ||= process.cwd();
+const { editEngineState } = await import("./t348-lib.mjs");
 import path from "node:path";
 
 // t706 — the host resolves through the manifest contract (qa-refine-host.mjs,
@@ -82,9 +89,13 @@ const host = HOST;
 const state = JSON.parse(readFileSync("data/engine-state.json", "utf8"));
 // engine-state.json maps job id → record at the TOP level (no .jobs wrapper)
 const hostWd = host ? state[host.id]?.workdir : undefined;
-const parentMap = hostWd ? path.join(hostWd, "orthovol.mrc") : undefined;
+// t908 — the parent map is the world's own volume (the t703 law: derived,
+// never pinned): the healer's chain mints run_class001.mrc, the t531 world
+// minted orthovol.mrc — the ride reads whatever the outputs listing names.
+const PARENT = hostWd ? resolveHostMap(host, hostWd) : null;
+const parentMap = PARENT?.abs;const parentStem = PARENT?.rel.replace(/\.mrc$/, "");
 
-const browser = await chromium.launch();
+const browser = await chromium.launch({ args: ["--enable-unsafe-swiftshader"] }) // t908 — the box has no GPU: Chrome deprecated the automatic SwiftShader fallback, and Mol*'s attributed context is refused without the flag (the GL probe named it: Could not create a WebGL rendering context);
 const context = await browser.newContext({
   viewport: { width: 1720, height: 940 },
   deviceScaleFactor: 2,
@@ -93,6 +104,10 @@ const page = await context.newPage();
 const consoleErrors = [];
 page.on("console", (m) => { if (m.type() === "error") consoleErrors.push(m.text()); });
 page.on("pageerror", (e) => consoleErrors.push(String(e)));
+// t533 — the URL witness: a console "404" without its URL is a rumor, not
+// evidence. Every 4xx/5xx response is recorded so the verdict can name it.
+const httpFails = [];
+page.on("response", (r) => { if (r.status() >= 400) httpFails.push(`${r.status()} ${r.url()}`); });
 
 const created = []; // probe job ids for cleanup (order: import, refine)
 
@@ -104,7 +119,7 @@ try {
   await sleep(2500);
   must(roster0 >= 12, `roster identity >= 12 (got ${roster0})`);
   must(!!host && !!hostWd, `${JOB} in roster with an on-disk workdir`);
-  must(existsSync(parentMap), "the parent map (orthovol.mrc) is on disk");
+  must(!!PARENT, `the parent map is on disk (the world's own volume: ${PARENT?.rel ?? "none"})`);
 
   // ---- Phase B: the ledger -------------------------------------------------
   console.log("== PHASE B: the ledger ==");
@@ -173,7 +188,7 @@ try {
     method: "POST",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify({
-      path: "orthovol.mrc",
+      path: PARENT.rel,
       x0: 0.25, x1: 0.75, y0: 0.25, y1: 0.75, z0: 0.25, z1: 0.75,
     }),
   });
@@ -225,22 +240,25 @@ try {
   const probeWd = `/home/z/my-project/data/relion/${probe.projectId}/refine3d_t257probe`;
   mkdirSync(probeWd, { recursive: true });
   {
-    const st = JSON.parse(readFileSync("data/engine-state.json", "utf8"));
-    st[probe.id] = {
-      jobId: probe.id,
-      projectId: probe.projectId,
-      type: "refine3d",
-      pid: null,
-      cmd: `mpirun -n 3 relion_refine_mpi --i particles.star --ref ${refPath} --ini_high 30 --sym C1 --o run`,
-      workdir: probeWd,
-      logFile: path.join(probeWd, "run.out"),
-      errFile: path.join(probeWd, "run.err"),
-      startedAt: new Date().toISOString(),
-      outputs: {},
-      done: true,
-      exitCode: 0,
-    };
-    writeFileSync("data/engine-state.json", JSON.stringify(st, null, 2));
+    // t905 — the reach batch five: ONE-KEY intent (the probe record alone);
+    // the primitive re-applies it on a fresh read at write time, so a record
+    // the engine lands mid-walk survives the inject.
+    editEngineState((st) => {
+      st[probe.id] = {
+        jobId: probe.id,
+        projectId: probe.projectId,
+        type: "refine3d",
+        pid: null,
+        cmd: `mpirun -n 3 relion_refine_mpi --i particles.star --ref ${refPath} --ini_high 30 --sym C1 --o run`,
+        workdir: probeWd,
+        logFile: path.join(probeWd, "run.out"),
+        errFile: path.join(probeWd, "run.err"),
+        startedAt: new Date().toISOString(),
+        outputs: {},
+        done: true,
+        exitCode: 0,
+      };
+    });
   }
   execSync(
     `DATABASE_URL="file:/home/z/my-project/db/cryoflow.db" node -e "const {PrismaClient}=require('@prisma/client');const p=new PrismaClient();p.job.update({where:{id:process.argv[1]},data:{status:'completed',progress:100}}).then(()=>{console.log('flipped');return p.\\$disconnect();}).catch(e=>{console.error(e.message);process.exit(1);});" ${probe.id}`,
@@ -274,7 +292,7 @@ try {
   if (opened) {
     const cardText = ((await card.innerText()) ?? "").replace(/\s+/g, " ");
     must(cardText.includes("Reference map"), "the card names itself");
-    must(cardText.includes("orthovol_crop"), `the card names the crop file ("${cardText.slice(0, 80)}")`);
+    must(cardText.includes("_crop"), `the card names the crop file ("${cardText.slice(0, 80)}")`);
     must(cardText.includes("32 × 32 × 32 vox"), "the card speaks the grid");
     must(cardText.includes("Å / voxel"), "the card speaks the voxel spacing");
     must(cardText.includes("(16, 16, 16)"), "the card speaks the sub-volume anchor");
@@ -344,6 +362,9 @@ try {
 
 // ---- Phase D: console clean ----------------------------------------------
 console.log("== PHASE D: console ==");
+if (httpFails.length > 0) {
+  for (const f of httpFails) console.log(`  (http) ${f}`);
+}
 must(consoleErrors.length === 0, `no real console errors (got ${consoleErrors.length}: ${consoleErrors[0] ?? ""})`);
 
 await browser.close();

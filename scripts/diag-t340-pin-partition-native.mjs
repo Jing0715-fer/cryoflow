@@ -42,6 +42,11 @@
 
 import { spawnSync } from "node:child_process";
 import { existsSync, readFileSync, writeFileSync } from "node:fs";
+// t903 — the reach batch three: the primitive rides THIS file's own world
+// root (the t332 re-bind fossil) — CF_ROOT before the dynamic import, so
+// the seats' writes stay in the world the file speaks.
+process.env.CF_ROOT ||= "/home/z/cryoflow";
+const { editEngineState } = await import("./t348-lib.mjs");
 import net from "node:net";
 
 process.env.DATABASE_URL = "file:/home/z/cryoflow/db/cryoflow.db";
@@ -566,26 +571,27 @@ try {
 
   // the fix: the SAME age, but an in-flight record (pid = a live process)
   // keeps the row running — beginNativeRun's exact shape
-  const stateBefore = existsSync(STATE_FILE)
-    ? JSON.parse(readFileSync(STATE_FILE, "utf8"))
-    : {};
+  // t903 — the reach batch three: the witness forge is a ONE-KEY intent
+  // through the primitive (the engine's other records survive any mid-phase
+  // land; the whole-file rewrite this seat used was the clobber disease).
   const fakeWorkdir = "/home/z/cryoflow/data/relion/does-not-matter";
-  stateBefore[cCtl.id] = {
-    jobId: cCtl.id,
-    projectId,
-    type: "class2d",
-    pid: process.pid,
-    cmd: "engine-native: sweep-witness (in flight)",
-    workdir: fakeWorkdir,
-    logFile: `${fakeWorkdir}/run.out`,
-    errFile: `${fakeWorkdir}/run.err`,
-    startedAt: new Date().toISOString(),
-    outputs: {},
-    done: false,
-    exitCode: null,
-    result: null,
-  };
-  writeFileSync(STATE_FILE, JSON.stringify(stateBefore, null, 2));
+  editEngineState((st) => {
+    st[cCtl.id] = {
+      jobId: cCtl.id,
+      projectId,
+      type: "class2d",
+      pid: process.pid,
+      cmd: "engine-native: sweep-witness (in flight)",
+      workdir: fakeWorkdir,
+      logFile: `${fakeWorkdir}/run.out`,
+      errFile: `${fakeWorkdir}/run.err`,
+      startedAt: new Date().toISOString(),
+      outputs: {},
+      done: false,
+      exitCode: null,
+      result: null,
+    };
+  });
   await prisma.job.update({
     where: { id: cCtl.id },
     data: { status: "running", startedAt: new Date(Date.now() - 4 * 60_000), progress: 0, result: null },
@@ -597,11 +603,13 @@ try {
     `B6c THE FIX: the same stale row with an in-flight record SURVIVES the sweep (a marathon native no longer flips to a false FAILED) (${afterFix?.status})`
   );
 
-  // cleanup: reset the control row, remove the witness record (read-modify-
-  // write on the CURRENT truth — the anti-time-travel doctrine)
-  const stateNow = existsSync(STATE_FILE) ? JSON.parse(readFileSync(STATE_FILE, "utf8")) : {};
-  delete stateNow[cCtl.id];
-  writeFileSync(STATE_FILE, JSON.stringify(stateNow, null, 2));
+  // cleanup: reset the control row, remove the witness record — t903, the
+  // reach batch three: the removal is a one-key delete intent through the
+  // primitive (the anti-time-travel doctrine, enforced by the primitive's
+  // fresh-read re-apply: nothing the engine landed during the sweep dies)
+  editEngineState((st) => {
+    delete st[cCtl.id];
+  });
   await prisma.job.update({
     where: { id: cCtl.id },
     data: { status: "idle", progress: 0, result: null, startedAt: null },

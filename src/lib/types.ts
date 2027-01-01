@@ -432,12 +432,63 @@ export interface WorldCensusClient {
   runningJobs: number;
 }
 
+/** t1165 — the probe's verdict (or its worded mute), quoted verbatim. */
+export type WorldDurabilityClient =
+  | {
+      ok: true;
+      verdict: string;
+      red: boolean;
+      snapshotJobs: number | null;
+      liveJobs: number | null;
+      snapshotHead: string | null;
+      treeHead: string | null;
+      exportedAt: string | null;
+      probedAt: string;
+    }
+  | { ok: false; why: string };
+
+/** t879 — the OOM war's ledger: the kernel ring's testimony about past kills plus this server's own footprint. */
+export interface MemoryPressureClient {
+  oomKills: number | null;
+  lastVictim: { comm: string; rssMb: number } | null;
+  lastInvoker: string | null;
+  /** t881 — the combatants histogram (who dies most): kills-desc, recency tiebreak. */
+  victims: { comm: string; kills: number; rssMb: number }[];
+  /** t882 — the invokers histogram (who HOLDS the rope most): invocations-desc, recency tiebreak. */
+  invokers: { comm: string; invocations: number }[];
+  /** t882 — the war's top combatant's last three deaths, chronological, MB —
+   *  carried ONLY when strictly rising (a leak signature); null = weather. */
+  trend: { comm: string; sizes: number[] } | null;
+  /** t883 — the war's pairings (whose hand tripped whose death):
+   *  count-desc, recency tiebreak. */
+  pairings: { invoker: string; victim: string; count: number }[];
+  /** t884 — the boot ledger's fact face: the whale's growth ACROSS boots
+   *  (the ring forgets on reboot — the ledger remembers); null = the boot
+   *  id was not ours to read. t885 — the face grew the rope's cadence:
+   *  the current boot's leader, its count, the boots that leader led and
+   *  the boots that named any leader (the cadence word's arithmetic). */
+  bootLedger: {
+    boots: number;
+    whaleComm: string | null;
+    whaleSizesMb: number[];
+    topInvoker: string | null;
+    topInvokerCount: number | null;
+    ledBoots: number | null;
+    bootsWithLeader: number;
+  } | null;
+  selfRssMb: number | null;
+  uptimeHours: number | null;
+}
+
 /** GET /api/diagnostics payload — the box's vitals in one read. */
 export interface DiagnosticsClient {
   memory: MemoryLanesClient | null;
   disk: DiskVitalsClient | null;
   provenance: BuildProvenanceClient;
   world: WorldCensusClient | null;
+  durability: WorldDurabilityClient | null;
+  /** t879 — null = the kernel ring was not ours to read (the honest unknown). */
+  pressure: MemoryPressureClient | null;
   generatedAt: string;
 }
 

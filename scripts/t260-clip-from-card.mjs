@@ -35,6 +35,13 @@ installOriginDoor(); // t708 — the writers batch: 13 write routes reject heade
 import { chromium } from "playwright";
 import { execSync } from "node:child_process";
 import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+// t905 — the reach batch five: the probe's record injection speaks the
+// merge-write primitive (t899), never the whole-file rewrite. The t332
+// verse: the primitive rides THIS file's own lane — the seat reads the
+// ledger by the CWD-RELATIVE spelling, so CF_ROOT defaults to the cwd
+// (an explicit CF_ROOT from the rider still wins).
+process.env.CF_ROOT ||= process.cwd();
+const { editEngineState } = await import("./t348-lib.mjs");
 import path from "node:path";
 
 const BASE = "http://localhost:3000";
@@ -114,13 +121,30 @@ const roster0 = (jobs0.jobs ?? []).length;
 const host = (jobs0.jobs ?? []).find((j) => j.type === "initialmodel");
 const state = JSON.parse(readFileSync("data/engine-state.json", "utf8"));
 const hostWd = host ? state[host.id]?.workdir : undefined;
-const parentMap =
-  state[host.id]?.outputs?.model_mrc ?? (hostWd ? path.join(hostWd, "run_model.mrc") : undefined);
+// t908 — the t703 law, the third seat: the parent map is the world's own
+// REAL 3D volume (resolveHostMap: the first listing entry with kind mrc,
+// ≥8 slices, 3-long dims). The engine's outputs KEY still names what it
+// names (the healer's model_mrc = run_it200_class001.mrc, an nz=1 stub —
+// the t531 comment's own "nz=1 zero-fill stubs" shape), and the listing
+// cure carries it honestly — but the ride CUTS FROM a volume you can
+// actually look at, the same rule t257/t258 ride by.
+import { resolveHostMap } from "./qa-refine-host.mjs";
+const PARENT = host && hostWd ? resolveHostMap(host, hostWd) : null;
+const parentMap = PARENT?.abs;
+// t908 — the world's own spellings, derived once (the t703 law): the
+// parent's STEM feeds the crop-name assertion, the basename feeds the
+// dialog-name assertion — no history pin (run_model was the t531 world's
+// cosmetic layer; this world speaks run_class001.mrc).
+const PARENT_STEM = parentMap ? path.basename(parentMap).replace(/\.mrc$/, "") : "";
+const PARENT_NAME = parentMap ? path.basename(parentMap) : "";
 
-const browser = await chromium.launch();
+const browser = await chromium.launch({ args: ["--enable-unsafe-swiftshader"] }) // t908 — the box has no GPU: Chrome deprecated the automatic SwiftShader fallback, and Mol*'s attributed context is refused without the flag (the GL probe named it: Could not create a WebGL rendering context);
 const context = await browser.newContext({
   viewport: { width: 1720, height: 940 },
-  deviceScaleFactor: 2,
+  // t908 — the density law (t258's own): the whale renders on SwiftShader,
+  // at 2x the GL surface × WBOIT drove the host to the floor and the
+  // recycle killed rides mid-flight; at 1x the pixel work drops 4×.
+  deviceScaleFactor: 1,
 });
 const page = await context.newPage();
 const consoleErrors = [];
@@ -128,6 +152,18 @@ page.on("console", (m) => { if (m.type() === "error") consoleErrors.push(m.text(
 page.on("pageerror", (e) => consoleErrors.push(String(e)));
 
 const created = []; // probe job ids for cleanup (order: import, refine)
+
+// t908 — the ride's own pause door (the t1080 sanctioned instrument, the
+// t258 verse): the whale + clip rides span minutes on a 4GB box and the
+// keeper's thin-host recycle killed rides mid-flight. The FLAG file holds
+// every arm of the RUNNING keeper for the ride's duration — the named
+// bet: the lane's RSS stays below the kernel's kill point while the
+// pause holds. Lifted in the finally (pass and fail) and on exit (belt).
+const PAUSE = "/tmp/cryoflow-qa/dev-watchdog.pause";
+mkdirSync("/tmp/cryoflow-qa", { recursive: true });
+writeFileSync(PAUSE, String(Date.now()));
+console.log("  (pause) the watchdog's arms hold — the flag file is up (lifted in finally)");
+process.on("exit", () => { try { rmSync(PAUSE, { force: true }); } catch { /* best effort */ } });
 
 try {
   // ---- Phase A: demo truth -----------------------------------------------
@@ -251,7 +287,7 @@ try {
   created.push(importJob.id);
   must(!!importJob?.id && importJob.type === "mapimport", "the Import Map citizen was created");
   must(
-    typeof sent.crop?.name === "string" && sent.crop.name.includes("run_model_crop"),
+    typeof sent.crop?.name === "string" && sent.crop.name.includes(`${PARENT_STEM}_crop`),
     `the crop file speaks its voxel box in its name (${sent.crop?.name ?? "?"})`
   );
 
@@ -317,7 +353,7 @@ try {
   const dlg = page.locator('[role="dialog"]').last();
   const dlgText = ((await dlg.innerText().catch(() => "")) ?? "").replace(/\s+/g, " ");
   must(
-    dlgText.includes("run_model.mrc"),
+    dlgText.includes(PARENT_NAME),
     `the dialog names the PARENT map ("${dlgText.slice(0, 110)}")`
   );
   let canvasSeen = false;
@@ -337,16 +373,22 @@ try {
   } catch { /* below */ }
   must(readoutSeen, "the anchored-box readout replaces the sliders");
   const readoutText = ((await readout.innerText().catch(() => "")) ?? "").replace(/\s+/g, " ");
-  must(readoutText.includes("anchored to the crop"), "the readout says WHAT it is");
-  must(readoutText.includes("25–75% kept"), `X speaks its two-sided cut ("${readoutText.slice(0, 140)}")`);
-  must(readoutText.includes("full extent"), "Y speaks its uncut truth");
+  // t908 — the current face (the t905 one-editor law): the readout head
+  // speaks the box's WHAT; the per-axis interval spans carry the numbers
+  // (the old 'N% kept' readout retired — the rows ARE the editor now).
+  must(readoutText.includes("kept box — drag any face to reshape"), "the readout says WHAT it is");
+  const xInterval = ((await dlg.locator('[data-testid="clip-interval-x"]').innerText().catch(() => "")) ?? "").trim();
+  must(xInterval.includes("25–75%"), `X speaks its two-sided cut ("${xInterval}")`);
+  const yInterval = ((await dlg.locator('[data-testid="clip-interval-y"]').innerText().catch(() => "")) ?? "").trim();
+  must(yInterval === "—", `Y speaks its uncut truth ("${yInterval}")`);
+  const zInterval = ((await dlg.locator('[data-testid="clip-interval-z"]').innerText().catch(() => "")) ?? "").trim();
   must(
-    (readoutText.match(/25–50% kept/g) ?? []).length >= 1,
-    "Z speaks its two-sided cut"
+    zInterval.includes("25–50%"),
+    `Z speaks its two-sided cut ("${zInterval}")`
   );
   must(
-    !(await dlg.locator('button[aria-label^="Clip position along"]').first().isVisible().catch(() => false)),
-    "the sliders stand down while the box owns the geometry"
+    (await dlg.locator('[aria-label^="Reset X clip"]').isVisible().catch(() => false)),
+    "the interval rows are the box's editor (the one-editor law: reset button + slider + the live interval span on every axis row)"
   );
   // the export label = the crop's own dims (32×64×16) — labels never lie.
   // Read the dialog text NOW (after the readout is up): captured earlier it
@@ -364,8 +406,8 @@ try {
   must(keptOutlines >= 1, `the ortho tiles draw the kept region (${keptOutlines} tiles speaking)`);
 
   mkdirSync(SHOTS, { recursive: true });
-  await page.screenshot({ path: path.join(SHOTS, "t260-show-in-parent-2x.png") });
-  console.log("  (shot) t260-show-in-parent-2x.png");
+  await page.screenshot({ path: path.join(SHOTS, "t260-show-in-parent.png") });
+  console.log("  (shot) t260-show-in-parent.png");
 
   // GL truth — the anchored box must actually CUT the scene: with the box
   // [X 25–75, Z 25–50] the canvas carries a fraction of the full map; after
@@ -420,22 +462,25 @@ try {
   const probeWd = `/home/z/my-project/data/relion/${probe.projectId}/refine3d_t260probe`;
   mkdirSync(probeWd, { recursive: true });
   {
-    const st = JSON.parse(readFileSync("data/engine-state.json", "utf8"));
-    st[probe.id] = {
-      jobId: probe.id,
-      projectId: probe.projectId,
-      type: "refine3d",
-      pid: null,
-      cmd: `mpirun -n 3 relion_refine_mpi --i particles.star --ref ${refPath} --ini_high 30 --sym C1 --o run`,
-      workdir: probeWd,
-      logFile: path.join(probeWd, "run.out"),
-      errFile: path.join(probeWd, "run.err"),
-      startedAt: new Date().toISOString(),
-      outputs: {},
-      done: true,
-      exitCode: 0,
-    };
-    writeFileSync("data/engine-state.json", JSON.stringify(st, null, 2));
+    // t905 — the reach batch five: ONE-KEY intent (the probe record alone);
+    // the primitive re-applies it on a fresh read at write time, so a record
+    // the engine lands mid-walk survives the inject.
+    editEngineState((st) => {
+      st[probe.id] = {
+        jobId: probe.id,
+        projectId: probe.projectId,
+        type: "refine3d",
+        pid: null,
+        cmd: `mpirun -n 3 relion_refine_mpi --i particles.star --ref ${refPath} --ini_high 30 --sym C1 --o run`,
+        workdir: probeWd,
+        logFile: path.join(probeWd, "run.out"),
+        errFile: path.join(probeWd, "run.err"),
+        startedAt: new Date().toISOString(),
+        outputs: {},
+        done: true,
+        exitCode: 0,
+      };
+    });
   }
   execSync(
     `DATABASE_URL="file:/home/z/my-project/db/cryoflow.db" node -e "const {PrismaClient}=require('@prisma/client');const p=new PrismaClient();p.job.update({where:{id:process.argv[1]},data:{status:'completed',progress:100}}).then(()=>{console.log('flipped');return p.\\$disconnect();}).catch(e=>{console.error(e.message);process.exit(1);});" ${probe.id}`,
@@ -456,12 +501,42 @@ try {
   // C5 — the reference card's show-in-parent door (consumer side)
   await page.goto(BASE, { waitUntil: "domcontentloaded" });
   await sleep(2500);
-  await page.locator(`[data-job="${probe.id}"]`).first().click({ force: true });
-  await sleep(1000);
+  // t908 — the dispatch click (the t1127 law's suite face, the t258
+  // verse): the canvas pans by re-rendering, a real click on a covered
+  // point opens nothing — dispatch the pointer/click events AT the node.
+  // The open is POLLED, not presumed: the page's own hydration can race
+  // the first dispatch (the busy-lane face), so a second dispatch goes
+  // out if the inspector's tabs never appear.
+  const probeNode = page.locator(`[data-job="${probe.id}"]`).first();
+  const dispatchOpen = () =>
+    probeNode.evaluate((el) => {
+      const opts = { bubbles: true, cancelable: true, composed: true };
+      el.dispatchEvent(new PointerEvent("pointerdown", { ...opts, pointerId: 1, button: 0, isPrimary: true }));
+      el.dispatchEvent(new MouseEvent("mousedown", { ...opts, button: 0 }));
+      el.dispatchEvent(new PointerEvent("pointerup", { ...opts, pointerId: 1, button: 0, isPrimary: true }));
+      el.dispatchEvent(new MouseEvent("mouseup", { ...opts, button: 0 }));
+      el.dispatchEvent(new MouseEvent("click", { ...opts, button: 0, detail: 1 }));
+    }).catch(() => {});
+  for (let round = 0; round < 3; round++) {
+    await dispatchOpen();
+    await sleep(400);
+    await probeNode.click({ force: true }).catch(() => {});
+    let opened = false;
+    for (let i = 0; i < 4 && !opened; i++) {
+      opened = (await page.locator('[role="tab"]', { hasText: "Overview" }).count()) > 0;
+      if (!opened) await sleep(700);
+    }
+    if (opened) break;
+  }
   await page.locator('[role="tab"]', { hasText: "Overview" }).click().catch(() => {});
-  await sleep(1500);
+  // t1021's patience — the card polls, not presumes (4 × 1.5s).
   const refCard = page.locator('[data-canvas-ui="reference-map"]');
-  must(await refCard.isVisible().catch(() => false), "the probe's Overview shows the Reference map card");
+  let cardSeen2 = false;
+  for (let attempt = 0; attempt < 4 && !cardSeen2; attempt++) {
+    cardSeen2 = await refCard.isVisible().catch(() => false);
+    if (!cardSeen2) await sleep(1500);
+  }
+  must(cardSeen2, "the probe's Overview shows the Reference map card");
   const refParentBtn = refCard.locator('[data-testid="reference-show-parent"]');
   let refParentSeen = false;
   try {
@@ -480,7 +555,7 @@ try {
   const dlg2 = page.locator('[role="dialog"]').last();
   const dlg2Text = ((await dlg2.innerText().catch(() => "")) ?? "").replace(/\s+/g, " ");
   must(
-    dlg2Text.includes("run_model.mrc"),
+    dlg2Text.includes(PARENT_NAME),
     `the consumer-side dialog ALSO names the parent map ("${dlg2Text.slice(0, 110)}")`
   );
   let canvasSeen2 = false;
@@ -492,20 +567,26 @@ try {
   if (canvasSeen2) {
     // the box anchors when the volume finishes loading — the canvas mounts
     // EARLIER (plugin UI first), so a fixed sleep races the load; wait for
-    // the readout itself
+    // the readout itself, then poll the X row's interval span (the box's
+    // numbers land with the volume's grid, one beat after the readout).
     const readout2 = dlg2.locator('[data-testid="clip-box-readout"]');
     let readout2Seen = false;
     try {
       await readout2.waitFor({ state: "visible", timeout: 20_000 });
       readout2Seen = true;
     } catch { /* below */ }
+    let x2 = "";
+    for (let attempt = 0; attempt < 5; attempt++) {
+      x2 = ((await dlg2.locator('[data-testid="clip-interval-x"]').innerText().catch(() => "")) ?? "").trim();
+      if (x2.includes("25–75%")) break;
+      await sleep(1500);
+    }
     must(
-      readout2Seen &&
-        ((await readout2.innerText().catch(() => "")) ?? "").includes("25–75% kept"),
-      "the same anchored box, the same readout — one geometry, both cards"
+      x2.includes("25–75%"),
+      `the same anchored box, the same rows — one geometry, both cards (X row: "${x2}")`
     );
-    await page.screenshot({ path: path.join(SHOTS, "t260-reference-show-parent-2x.png") });
-    console.log("  (shot) t260-reference-show-parent-2x.png");
+    await page.screenshot({ path: path.join(SHOTS, "t260-reference-show-parent.png") });
+    console.log("  (shot) t260-reference-show-parent.png");
   }
   await page.keyboard.press("Escape");
   await sleep(800);
@@ -522,6 +603,7 @@ try {
     `focus parks on the reference card (got "${parked2}")`
   );
 } finally {
+  try { rmSync(PAUSE, { force: true }); console.log("  (pause) lifted — the keeper's arms free"); } catch { /* best effort */ }
   // ---- cleanup: probes die, crops sweep, roster returns to 15 -------------
   console.log("== cleanup ==");
   for (const id of created.reverse()) {

@@ -29,8 +29,15 @@ import { installOriginDoor } from "./lib/qa-origin.mjs";
 installOriginDoor(); // t708 — the writers batch: 13 write routes reject headerless clients once the door activates (the t707 both-worlds doctrine)
 import { chromium } from "playwright";
 import { execSync } from "node:child_process";
-import { resolveRefineHost } from "./qa-refine-host.mjs";
+import { resolveRefineHost, resolveHostMap } from "./qa-refine-host.mjs";
 import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+// t905 — the reach batch five: the probe's record injection speaks the
+// merge-write primitive (t899), never the whole-file rewrite. The t332
+// verse: the primitive rides THIS file's own lane — the seat reads the
+// ledger by the CWD-RELATIVE spelling, so CF_ROOT defaults to the cwd
+// (an explicit CF_ROOT from the rider still wins).
+process.env.CF_ROOT ||= process.cwd();
+const { editEngineState } = await import("./t348-lib.mjs");
 import path from "node:path";
 
 // t706 — the host resolves through the manifest contract (qa-refine-host.mjs,
@@ -80,12 +87,35 @@ const roster0 = (jobs0.jobs ?? []).length;
 const host = HOST;
 const state = JSON.parse(readFileSync("data/engine-state.json", "utf8"));
 const hostWd = host ? state[host.id]?.workdir : undefined;
-const parentMap = hostWd ? path.join(hostWd, "orthovol.mrc") : undefined;
+// t908 — the parent map is the world's own volume (the t703 law: derived,
+// never pinned): the healer's chain mints run_class001.mrc, the t531 world
+// minted orthovol.mrc — the ride reads whatever the outputs listing names.
+const PARENT = hostWd ? resolveHostMap(host, hostWd) : null;
+const parentMap = PARENT?.abs;
 
-const browser = await chromium.launch();
+// t908 — the ride's own pause door (the sanctioned instrument, the t1080
+// law): the whale dialog + the probe stages span minutes on a 4GB box,
+// and the keeper's thin-host recycle killed three rides mid-flight (the
+// recycle-reload law evicts the page's state between phases). The FLAG
+// file pauses every arm of the RUNNING keeper for the ride's duration —
+// the named bet: the lane's RSS stays below the kernel's kill point
+// (2.97GB, the t405 profile) while the pause holds. Lifted in the
+// finally (pass and fail) and on exit (the belt).
+const PAUSE = "/tmp/cryoflow-qa/dev-watchdog.pause";
+mkdirSync("/tmp/cryoflow-qa", { recursive: true });
+writeFileSync(PAUSE, String(Date.now()));
+console.log("  (pause) the watchdog's arms hold — the flag file is up (lifted in finally)");
+process.on("exit", () => { try { rmSync(PAUSE, { force: true }); } catch { /* best effort */ } });
+
+const browser = await chromium.launch({ args: ["--enable-unsafe-swiftshader"] }) // t908 — the box has no GPU: Chrome deprecated the automatic SwiftShader fallback, and Mol*'s attributed context is refused without the flag (the GL probe named it: Could not create a WebGL rendering context);
 const context = await browser.newContext({
   viewport: { width: 1720, height: 940 },
-  deviceScaleFactor: 2,
+  // t908 — the density law: the whale renders on SwiftShader (software GL),
+  // and at 2x the GL surface is 3440×1880 × WBOIT — the dialog alone drove
+  // the host to avail ~300MB (below the watchdog's floor) and the recycle
+  // killed the suite mid-ride, twice. At 1x the pixel work drops 4× and
+  // the ride fits the box. The shot's name drops the -2x suffix honestly.
+  deviceScaleFactor: 1,
 });
 const page = await context.newPage();
 const consoleErrors = [];
@@ -106,7 +136,7 @@ try {
   await sleep(2500);
   must(roster0 >= 12, `roster identity >= 12 (got ${roster0})`);
   must(!!host && !!hostWd, `${JOB} in roster with an on-disk workdir`);
-  must(existsSync(parentMap), "the parent map (orthovol.mrc) is on disk");
+  must(!!PARENT, `the parent map is on disk (the world's own volume: ${PARENT?.rel ?? "none"})`);
 
   // ---- Phase B: the ledger -------------------------------------------------
   console.log("== PHASE B: the ledger ==");
@@ -170,7 +200,7 @@ try {
     method: "POST",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify({
-      path: "orthovol.mrc",
+      path: PARENT.rel,
       x0: 0.25, x1: 0.75, y0: 0.25, y1: 0.75, z0: 0.25, z1: 0.75,
     }),
   });
@@ -235,8 +265,8 @@ try {
   if (canvasSeen) {
     await sleep(2500); // give the isosurface a beat to draw
     mkdirSync(SHOTS, { recursive: true });
-    await page.screenshot({ path: path.join(SHOTS, "t258-map-card-view3d-2x.png") });
-    console.log("  (shot) t258-map-card-view3d-2x.png");
+    await page.screenshot({ path: path.join(SHOTS, "t258-map-card-view3d.png") });
+    console.log("  (shot) t258-map-card-view3d.png");
   }
   // Esc closes — the t252 write-gate lesson in reverse: the door closes too
   await page.keyboard.press("Escape");
@@ -273,22 +303,25 @@ try {
   const probeWd = `/home/z/my-project/data/relion/${probe.projectId}/refine3d_t258probe`;
   mkdirSync(probeWd, { recursive: true });
   {
-    const st = JSON.parse(readFileSync("data/engine-state.json", "utf8"));
-    st[probe.id] = {
-      jobId: probe.id,
-      projectId: probe.projectId,
-      type: "refine3d",
-      pid: null,
-      cmd: `mpirun -n 3 relion_refine_mpi --i particles.star --ref ${refPath} --ini_high 30 --sym C1 --o run`,
-      workdir: probeWd,
-      logFile: path.join(probeWd, "run.out"),
-      errFile: path.join(probeWd, "run.err"),
-      startedAt: new Date().toISOString(),
-      outputs: {},
-      done: true,
-      exitCode: 0,
-    };
-    writeFileSync("data/engine-state.json", JSON.stringify(st, null, 2));
+    // t905 — the reach batch five: ONE-KEY intent (the probe record alone);
+    // the primitive re-applies it on a fresh read at write time, so a record
+    // the engine lands mid-walk survives the inject.
+    editEngineState((st) => {
+      st[probe.id] = {
+        jobId: probe.id,
+        projectId: probe.projectId,
+        type: "refine3d",
+        pid: null,
+        cmd: `mpirun -n 3 relion_refine_mpi --i particles.star --ref ${refPath} --ini_high 30 --sym C1 --o run`,
+        workdir: probeWd,
+        logFile: path.join(probeWd, "run.out"),
+        errFile: path.join(probeWd, "run.err"),
+        startedAt: new Date().toISOString(),
+        outputs: {},
+        done: true,
+        exitCode: 0,
+      };
+    });
   }
   execSync(
     `DATABASE_URL="file:/home/z/my-project/db/cryoflow.db" node -e "const {PrismaClient}=require('@prisma/client');const p=new PrismaClient();p.job.update({where:{id:process.argv[1]},data:{status:'completed',progress:100}}).then(()=>{console.log('flipped');return p.\\$disconnect();}).catch(e=>{console.error(e.message);process.exit(1);});" ${probe.id}`,
@@ -310,14 +343,72 @@ try {
   // from the CONSUMER side (provider job object, provider-relative path)
   await page.goto(BASE, { waitUntil: "domcontentloaded" });
   await sleep(2500);
-  await page.locator(`[data-job="${probe.id}"]`).first().click({ force: true });
-  await sleep(1000);
+  // t908 — the node click needs the node ON SCREEN: a force-click on an
+  // offscreen element lands wherever the DOM point falls (the ride's diag
+  // named it: the Overview tab was clicked while the inspector never
+  // opened — the probe node sat outside the viewport after the HMR
+  // reflow). Scroll the node into view first, then click, then WAIT for
+  // the inspector's own tabs to exist before naming Overview.
+  const probeNode = page.locator(`[data-job="${probe.id}"]`).first();
+  // t1127's elementFromPoint law, the suite's own face: the canvas pans by
+  // RE-RENDERING positions, so a DOM scroll cannot promise the node sits
+  // under the pointer — and a real mouse click on a covered/off-canvas
+  // point opens nothing (the diag named it twice: the inspector never
+  // opened, the Overview tab did not exist to click). The deterministic
+  // click dispatches the pointer/click events AT the node element — the
+  // app's selection handler hears the node, not the geometry.
+  await probeNode.evaluate((el) => {
+    const opts = { bubbles: true, cancelable: true, composed: true };
+    el.dispatchEvent(new PointerEvent("pointerdown", { ...opts, pointerId: 1, button: 0, isPrimary: true }));
+    el.dispatchEvent(new MouseEvent("mousedown", { ...opts, button: 0 }));
+    el.dispatchEvent(new PointerEvent("pointerup", { ...opts, pointerId: 1, button: 0, isPrimary: true }));
+    el.dispatchEvent(new MouseEvent("mouseup", { ...opts, button: 0 }));
+    el.dispatchEvent(new MouseEvent("click", { ...opts, button: 0, detail: 1 }));
+  }).catch(() => {});
+  await sleep(400);
+  await probeNode.click({ force: true }).catch(() => {});
+  for (let i = 0; i < 6 && (await page.locator('[role="tab"]', { hasText: "Overview" }).count()) === 0; i++) {
+    await sleep(700);
+  }
   await page.locator('[role="tab"]', { hasText: "Overview" }).click().catch(() => {});
-  await sleep(1500);
+  // t1021's patience law — the card's provider listing fetch rides the
+  // lane's load; on a busy lane one fixed sleep answers too early. The
+  // card is polled, not presumed: up to 4 × 1.5s settles.
+  let cardSeen = false;
   const refCard = page.locator('[data-canvas-ui="reference-map"]');
-  must(await refCard.isVisible().catch(() => false), "the probe's Overview shows the Reference map card");
+  for (let attempt = 0; attempt < 4 && !cardSeen; attempt++) {
+    cardSeen = await refCard.isVisible().catch(() => false);
+    if (!cardSeen) await sleep(1500);
+  }
+  must(cardSeen, "the probe's Overview shows the Reference map card");
+  if (!cardSeen) {
+    // t533's law for DOM too: a FAIL without its face is a rumor. Name
+    // what the inspector actually shows: the tabs, the cards, the cmd.
+    const diag = await page.evaluate(() => ({
+      active: document.querySelector('[role="tab"][aria-selected="true"]')?.textContent ?? "(none)",
+      cards: [...document.querySelectorAll('[data-canvas-ui]')].map((e) => e.getAttribute("data-canvas-ui")).filter((v, i, a) => a.indexOf(v) === i).slice(0, 24),
+      bodyHasRef: document.body.innerText.includes("--ref"),
+      bodyHasProbe: document.body.innerText.includes("QA RefProbe t258"),
+    }));
+    console.log(`  (diag) active tab: ${diag.active}`);
+    console.log(`  (diag) cards: ${diag.cards.join(", ")}`);
+    console.log(`  (diag) page speaks --ref: ${diag.bodyHasRef} · speaks the probe name: ${diag.bodyHasProbe}`);
+    await page.screenshot({ path: path.join(SHOTS, "t258-card-fail.png") }).catch(() => {});
+  }
+  // t908 — the button's own patience: the card renders before its provider
+  // resolution completes (the resolver scans candidates asynchronously);
+  // the button is the resolution's face, poll for it too.
   const refBtn = refCard.locator('[data-testid="reference-view-3d"]');
-  must(await refBtn.isVisible().catch(() => false), "the reference card's View in 3D button is there");
+  let btnSeen = false;
+  for (let attempt = 0; attempt < 4 && !btnSeen; attempt++) {
+    btnSeen = await refBtn.isVisible().catch(() => false);
+    if (!btnSeen) await sleep(1500);
+  }
+  if (!btnSeen) {
+    const cardText = ((await refCard.innerText().catch(() => "")) ?? "").replace(/\s+/g, " ").slice(0, 300);
+    console.log(`  (diag) card face: "${cardText}"`);
+  }
+  must(btnSeen, "the reference card's View in 3D button is there");
 
   const dialogsBefore2 = await page.locator('[role="dialog"]').count();
   await refBtn.click();
@@ -328,7 +419,7 @@ try {
   );
   const dlg2 = page.locator('[role="dialog"]').last();
   const dlg2Text = ((await dlg2.innerText().catch(() => "")) ?? "").replace(/\s+/g, " ");
-  must(dlg2Text.includes("orthovol_crop"), `the consumer-side dialog names the same crop ("${dlg2Text.slice(0, 90)}")`);
+  must(dlg2Text.includes("_crop"), `the consumer-side dialog names the same crop ("${dlg2Text.slice(0, 90)}")`);
   let canvasSeen2 = false;
   try {
     await dlg2.locator("canvas").first().waitFor({ state: "visible", timeout: 20_000 });
@@ -358,6 +449,7 @@ try {
 } finally {
   // ---- cleanup: probes die, crops sweep, roster returns to 15 -------------
   console.log("== cleanup ==");
+  try { rmSync(PAUSE, { force: true }); console.log("  (pause) lifted — the keeper's arms free"); } catch { /* best effort */ }
   console.log(`  (phase) httpFails BEFORE deletes: ${JSON.stringify(httpFails)}`);
   for (const id of created.reverse()) {
     await fetch(`${BASE}/api/jobs/${id}`, { method: "DELETE" });

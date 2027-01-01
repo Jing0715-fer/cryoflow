@@ -181,6 +181,22 @@ function putBinary(dir, name, buf) {
 
 console.log("== t696 seed-gap patch — the two C-class strips wake ==");
 
+// t906 — the wrong-world refusal (the restore-demo-records verse): this
+// patcher was born for the t692 seeder world's OWN gaps (refine3d's
+// missing tail, initialmodel's missing workdir — priced as SEED gaps, not
+// product bugs). On a world where that project tree does not exist the
+// patch has NOTHING to cure: reading through would crash on ENOENT and
+// LOOK like a disease, when the honest reading is "the disease never
+// lived here" (the healer's world names its workdirs by engine id and
+// runs the real tail itself). Refuse LOUDLY, exit 0 — not a failure, a
+// refusal; the ride's receipt is the named absence.
+if (!existsSync(WD_SELECT)) {
+  console.log(
+    `  REFUSED (wrong world): ${path.relative(ROOT, WD_SELECT)} does not exist — the t692 seeder world is not the world on this disk, so its seed gaps cannot live here. Nothing to patch; not a failure. If the t531 old-world seed is ever re-grown, this patcher wakes again.`
+  );
+  process.exit(0);
+}
+
 const rows = readSelectedRows();
 
 console.log("-- refine3d: the completed refinement's final data star");
@@ -210,30 +226,42 @@ try {
 
 console.log("-- initialmodel: the run record (the layer t692's pricing missed)");
 const STATE = path.join(ROOT, "data/engine-state.json");
+// t905 — the reach batch five: the patch speaks the merge-write primitive
+// (t899), never the whole-file rewrite. The t332 verse applies: the
+// primitive rides THIS file's own world — CF_ROOT set before the dynamic
+// import, so the seat's hardcoded ROOT stays the primitive's ROOT.
+process.env.CF_ROOT = ROOT;
+const { editEngineState } = await import("./t348-lib.mjs");
 const runs = JSON.parse(readFileSync(STATE, "utf8"));
 if (runs["cmututold000initialmodel"]) {
   console.log("  skip (idempotent): run record already exists");
 } else {
   const wd = (p) => path.join(WD_INIT, p);
-  runs["cmututold000initialmodel"] = {
-    jobId: "cmututold000initialmodel",
-    projectId: "cmuwipe6350000demoproject",
-    type: "initialmodel",
-    pid: null,
-    cmd: "seeded:initialmodel",
-    workdir: WD_INIT,
-    logFile: wd("run.log"),
-    errFile: wd("run.err"),
-    startedAt: "2026-10-07T18:35:12.000Z", // the seed session's next heartbeat, fixed for idempotency
-    outputs: {
-      model_mrc: wd("run_model.mrc"),
-      refine_data_star: wd("run_data.star"),
-    },
-    done: true,
-    exitCode: 0,
-    result: "Initial model seeded — 1 class from 168 particles · reference on disk",
-  };
-  writeFileSync(STATE, JSON.stringify(runs, null, 2));
+  // the mutate keeps its own if-absent guard — a concurrent seeding can
+  // never be stomped (last-wins narrowed to a no-op), and the fresh-read
+  // re-apply means records the engine lands mid-patch survive the patch.
+  editEngineState((st) => {
+    if (!st["cmututold000initialmodel"]) {
+      st["cmututold000initialmodel"] = {
+        jobId: "cmututold000initialmodel",
+        projectId: "cmuwipe6350000demoproject",
+        type: "initialmodel",
+        pid: null,
+        cmd: "seeded:initialmodel",
+        workdir: WD_INIT,
+        logFile: wd("run.log"),
+        errFile: wd("run.err"),
+        startedAt: "2026-10-07T18:35:12.000Z", // the seed session's next heartbeat, fixed for idempotency
+        outputs: {
+          model_mrc: wd("run_model.mrc"),
+          refine_data_star: wd("run_data.star"),
+        },
+        done: true,
+        exitCode: 0,
+        result: "Initial model seeded — 1 class from 168 particles · reference on disk",
+      };
+    }
+  });
   console.log("  wrote: engine-state.json entry cmututold000initialmodel (cmd seeded:initialmodel)");
 }
 

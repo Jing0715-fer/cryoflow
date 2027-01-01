@@ -11,6 +11,7 @@ import { ensureGlobalReconciler } from "@/lib/relion/global-reconcile";
 import { remainingForRun } from "@/lib/remote/remote-remaining";
 import { listStampIds } from "@/lib/ai/verdict-stamps";
 import type { JobDTO, EdgeDTO } from "@/lib/types";
+import { serverErrorReply } from "@/lib/server-error";
 
 export const dynamic = "force-dynamic";
 
@@ -247,8 +248,7 @@ export async function GET(request: NextRequest) {
       { headers: { "content-type": "application/json" } }
     );
   } catch (error) {
-    console.error("GET /api/jobs failed:", error);
-    return NextResponse.json({ error: "Internal server error" }, { status: 500 });
+    return serverErrorReply("GET /api/jobs", error);
   }
 }
 
@@ -399,8 +399,15 @@ export async function POST(request: NextRequest) {
       dto.linkedName = root.name;
       dto.linkedWorkspaceName =
         (root.workspaceId ? wsNames.get(root.workspaceId) : undefined) ?? null;
-      dto.linkCount =
-        (await db.job.count({ where: { linkedJobId: root.id } })) + 1;
+      // t1014 — the copy's OWN inbound-link count is ZERO: nothing references
+      // a brand-new copy. The old line wrote the ROOT's count (+1) onto the
+      // copy's dto — a category error that made the copy's card badge claim
+      // "×N linked copies consume this copy's outputs" and, worse, made the
+      // copy's single-delete confirm speak the link-count REFUSAL clause for
+      // a delete the server happily accepts (_count.links for the copy is 0).
+      // The clause's word is true from birth now; the root's badge rides the
+      // store's own optimistic bump (linkJobTo), the copy's story its banner.
+      dto.linkCount = 0;
       return NextResponse.json({ job: dto }, { status: 201 });
     }
 
@@ -431,6 +438,17 @@ export async function POST(request: NextRequest) {
       if (classes.length === 0) {
         return NextResponse.json({ error: "classStarSelection.classes must be a non-empty list of class numbers" }, { status: 400 });
       }
+      // t888 — the LIST itself is bounded (the t886 audit's observation #1:
+      // each value was bounded 1..10000 but the array's length was not —
+      // the sibling restore door's 500-entry bound is the family law; a
+      // classification's class count never approaches it, so the bound
+      // prices the stored params JSON without touching a real gesture).
+      if (classes.length > 500) {
+        return NextResponse.json(
+          { error: "classStarSelection.classes must carry at most 500 class numbers" },
+          { status: 400 }
+        );
+      }
       const source = sourceId
         ? await db.job.findFirst({ where: { id: sourceId, projectId: active.project.id } })
         : null;
@@ -458,39 +476,45 @@ export async function POST(request: NextRequest) {
       : { ...defaultParams(type) };
     if (classSelection) storedParams.classStarSelection = classSelection;
 
-    const job = await db.job.create({
-      data: {
-        projectId: active.project.id,
-        workspaceId,
-        type,
-        name: customName ?? `${spec.label} ${count + 1}`,
-        x,
-        y,
-        params: JSON.stringify(storedParams),
-        duration: spec.duration,
-      },
-    });
+    // t888 — the gallery birth is ONE transaction (the t886 audit's
+    // observation #2: the job.create and the edge.create used to be two
+    // separate writes — a crash window between them left an edge-less
+    // consumer, a select job whose resolveInputs could never find its
+    // source). The duplicate route's $transaction is the band's exemplar;
+    // a two-write birth needs the atomic pair, no unwind.
+    const { job, edge } = await db.$transaction(async (tx) => {
+      const created = await tx.job.create({
+        data: {
+          projectId: active.project.id,
+          workspaceId,
+          type,
+          name: customName ?? `${spec.label} ${count + 1}`,
+          x,
+          y,
+          params: JSON.stringify(storedParams),
+          duration: spec.duration,
+        },
+      });
 
-    // the gallery flow wires the source classification to the new consumer
-    // automatically — the canvas shows the lineage the dispatch will use
-    // (resolveInputs scans the upstream chain through this edge)
-    let createdEdge: EdgeDTO | null = null;
-    if (classSelection) {
-      const edge = await db.edge.create({
+      // the gallery flow wires the source classification to the new consumer
+      // automatically — the canvas shows the lineage the dispatch will use
+      // (resolveInputs scans the upstream chain through this edge)
+      if (!classSelection) return { job: created, edge: null };
+      const row = await tx.edge.create({
         data: {
           projectId: active.project.id,
           fromJobId: classSelection.jobId,
-          toJobId: job.id,
+          toJobId: created.id,
         },
       });
-      createdEdge = toEdgeDTO(edge);
-    }
+      return { job: created, edge: row };
+    });
+    const createdEdge: EdgeDTO | null = edge ? toEdgeDTO(edge) : null;
 
     const dto = toJobDTO(job);
     dto.engine = "relion";
     return NextResponse.json({ job: dto, ...(createdEdge ? { edge: createdEdge } : {}) }, { status: 201 });
   } catch (error) {
-    console.error("POST /api/jobs failed:", error);
-    return NextResponse.json({ error: "Internal server error" }, { status: 500 });
+    return serverErrorReply("POST /api/jobs", error);
   }
 }
