@@ -27,6 +27,7 @@ import { installOriginDoor } from "./lib/qa-origin.mjs";
 installOriginDoor(); // t708 — the writers batch: 13 write routes reject headerless clients once the door activates (the t707 both-worlds doctrine)
 import { execSync } from "node:child_process";
 import { mkdirSync, writeFileSync, rmSync, readFileSync, existsSync } from "node:fs";
+import { editEngineState } from "./t348-lib.mjs"; // t903 — the reach batch four: seed and cleanup speak the merge-write primitive (one-key intents, atomic rename), never the whole-file rewrite
 import { appendFileSync } from "node:fs";
 // Task 117: evals ride the shared transport — death detection across the
 // four live-reproduced signatures (crash exit-1 / wedged hang / silent
@@ -126,15 +127,16 @@ const seedHost = () => {
       for (let x = 0; x < N; x++)
         voxels.writeFloatLE((x + y + z) / (3 * N), (z * N * N + y * N + x) * 4);
   writeFileSync(`${wd}/postprocess.mrc`, Buffer.concat([hdr, voxels]));
-  const statePath = "/home/z/my-project/data/engine-state.json";
-  const state = existsSync(statePath) ? JSON.parse(readFileSync(statePath, "utf8")) : {};
-  state[hostJobId] = {
-    jobId: hostJobId, projectId: proj, type: "refine3d", pid: null,
-    cmd: "qa61 seed (layer-peel host)", workdir: wd,
-    logFile: `${wd}/run.out`, errFile: `${wd}/run.err`,
-    startedAt: new Date().toISOString(), outputs: {}, done: true, exitCode: 0,
-  };
-  writeFileSync(statePath, JSON.stringify(state, null, 2));
+  // t903 — the reach batch four: the seed is a ONE-KEY intent through the
+  // primitive; the engine's records outside this key survive any mid-seed land.
+  editEngineState((st) => {
+    st[hostJobId] = {
+      jobId: hostJobId, projectId: proj, type: "refine3d", pid: null,
+      cmd: "qa61 seed (layer-peel host)", workdir: wd,
+      logFile: `${wd}/run.out`, errFile: `${wd}/run.err`,
+      startedAt: new Date().toISOString(), outputs: {}, done: true, exitCode: 0,
+    };
+  });
   // self-verify through the SAME api the Results tab reads — the button
   // renders only when the outputs route labels postprocess.mrc
   const outs = JSON.parse(sh(`curl -s ${B}/api/jobs/${hostJobId}/outputs`));
@@ -156,15 +158,17 @@ const hostCleanup = () => {
   // DELETE does not sweep disk (t97 doctrine) — the workdir and the
   // engine-state record are ours, so remove them here
   try {
-    const statePath = "/home/z/my-project/data/engine-state.json";
-    if (existsSync(statePath)) {
-      const state = JSON.parse(readFileSync(statePath, "utf8"));
-      if (state[hostJobId]) {
-        const wd = state[hostJobId]?.workdir;
-        delete state[hostJobId];
-        writeFileSync(statePath, JSON.stringify(state, null, 2));
-        if (wd) rmSync(wd, { recursive: true, force: true });
-      }
+    // t903 — the reach batch four: the cleanup is a one-key delete intent
+    // through the primitive; the whole-map rewrite is retired.
+    if (hostJobId) {
+      let wd = null;
+      editEngineState((st) => {
+        if (st[hostJobId]) {
+          wd = st[hostJobId]?.workdir ?? null;
+          delete st[hostJobId];
+        }
+      });
+      if (wd) rmSync(wd, { recursive: true, force: true });
     }
   } catch (e) { step(`  host state cleanup warn: ${String(e).slice(0, 100)}`); }
   hostJobId = "";

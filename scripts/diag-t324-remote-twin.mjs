@@ -79,6 +79,7 @@
 
 import { spawnSync } from "node:child_process";
 import { existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { editEngineState } from "./t348-lib.mjs"; // t903 — the reach batch three: scenario surgery speaks the merge-write primitive (intent-diff → fresh-read re-apply, atomic swap), never the whole-file rewrite the census clobber rode
 import net from "node:net";
 import os from "node:os";
 import path from "node:path";
@@ -622,14 +623,16 @@ console.log("CFUNIT" + JSON.stringify(out));
   const localStarB = path.join(String(ex2Rec?.workdir ?? ""), "particles.star");
   must(existsSync(localStarB), "the B star DID sync normally (the control's own proof)");
   rmSync(localStarB, { force: true });
-  {
-    const st = JSON.parse(readFileSync(stateFile(), "utf8"));
+  // t903 — the reach batch three: the same surgery through editEngineState —
+  // the intent-diff lands only extract2's record on a FRESH read at write
+  // time (atomic rename), so a record the engine lands mid-surgery survives
+  // where the whole-file rewrite would have buried it.
+  editEngineState((st) => {
     const rec = st[extract2.id];
     rec.outputs = {}; // the sync "missed" it
     delete rec.remote.remoteOutputs; // pre-t324 finalize never probed
     delete rec.remote.outputProbeAt; // never stamped → healable now
-    writeFileSync(stateFile(), JSON.stringify(st, null, 2));
-  }
+  });
   must(!existsSync(localStarB), "surgery: the local star is gone (the pre-t324 stay-behind shape)");
   must(
     readRecord(extract2.id)?.remote?.remoteOutputs == null,

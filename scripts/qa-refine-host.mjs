@@ -26,12 +26,58 @@
 
 import { execSync } from "node:child_process";
 import { readFileSync } from "node:fs";
+import path from "node:path";
 
 const MANIFEST = "/home/z/my-project/data/old-world.json";
 const BASE = "http://localhost:3000";
 
+/**
+ * t908 — the parent map is DERIVED from the world (the t703 law's own
+ * extension). The walk quartet pinned "orthovol.mrc" — the t531 seeder
+ * world's spelling of the host's reference map. The healer's chain mints
+ * `run_class001.mrc` (a real 64³ volume) and NO orthovol, so the pinned
+ * name fails Phase A before the ride even starts — a pin from history,
+ * exactly the disease the t703 law named. The honest expectation: the
+ * host's outputs listing carries the world's own reference map — the
+ * FIRST real 3D volume (kind mrc, >= 8 slices so `run_classes.mrcs`'s
+ * 3-slice stack refuses, a 3-long dims). Returns { rel, abs, dims,
+ * slices } with abs anchored on the world's own workdir, or null when
+ * the world offers no volume (an honest absence the suite asserts).
+ */
+export function resolveHostMap(host, hostWd) {
+  let raw = "";
+  try {
+    raw = execSync(
+      `curl -s --max-time 20 -H "Origin: ${BASE}" "${BASE}/api/jobs/${host.id}/outputs"`,
+      { encoding: "utf8", timeout: 30_000 }
+    );
+  } catch {
+    return null;
+  }
+  let files = [];
+  try {
+    files = JSON.parse(raw).files ?? [];
+  } catch {
+    return null;
+  }
+  const vol = files.find(
+    (f) =>
+      f.kind === "mrc" &&
+      (f.slices ?? 0) >= 8 &&
+      Array.isArray(f.dims) &&
+      f.dims.length === 3
+  );
+  if (!vol || !hostWd) return null;
+  return { rel: vol.name, abs: path.join(hostWd, vol.name), dims: vol.dims, slices: vol.slices };
+}
+
 export function resolveRefineHost() {
-  const raw = execSync(`curl -s --max-time 20 "${BASE}/api/jobs"`, {
+  // t1130 — the JS twin learns the door's language: /api/jobs GET carries the
+  // isLocalRequest gate (t710's collection read-halves; the guard denies
+  // metadata-less curl on this surface), and the Python twin (qa_lib.py) has
+  // spoken Origin since t532. The guard's own comment names the cure:
+  // "QA scripts should send -H "Origin: http://localhost:3000"".
+  const raw = execSync(`curl -s --max-time 20 -H "Origin: ${BASE}" "${BASE}/api/jobs"`, {
     encoding: "utf8",
     timeout: 30_000,
   });

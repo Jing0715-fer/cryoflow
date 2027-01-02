@@ -48,6 +48,7 @@
 import { chromium } from "playwright";
 import { execSync } from "node:child_process";
 import { readFileSync, writeFileSync, rmSync } from "node:fs";
+import { editEngineState } from "./t348-lib.mjs";
 import path from "node:path";
 import { installOriginDoor } from "./lib/qa-origin.mjs";
 installOriginDoor();
@@ -92,9 +93,12 @@ const stateRuns = () => {
   }
 };
 const writeStateRuns = (runs) => {
-  const raw = JSON.parse(readFileSync(STATE_FILE, "utf8"));
-  const next = raw.runs ? { ...raw, runs } : runs;
-  writeFileSync(STATE_FILE, JSON.stringify(next, null, 2));
+  // t900 reach migration: the whole-file write became the merge-write
+  // cure's own set intent — the fresh-read re-apply preserves any record
+  // another writer lands mid-span (the t899 primitive at the seat).
+  editEngineState((st) => {
+    for (const [k, v] of Object.entries(runs)) st[k] = v;
+  });
 };
 
 const GONE_JOB = `t294gone${Date.now().toString(36)}`;
@@ -102,6 +106,7 @@ const FORGET_CONN = `qa-t294-${Date.now().toString(36)}`;
 const REFUSAL_CONN = `qa-t294-refusal-${Date.now().toString(36)}`;
 const connIds = [];
 let snap0 = null; // the pre-suite state file truth (finally restores it)
+const suiteKeys = []; // t903 — the reach batch four: the keys the suite itself injected — the cleanup's surgical un-inject walks exactly these
 
 try { execSync("pkill -f agent-browser"); } catch { /* none running */ }
 await sleep(500);
@@ -249,6 +254,7 @@ try {
     exitCode: 0,
   };
   writeStateRuns({ ...stateRuns(), [GONE_JOB]: localRec });
+  suiteKeys.push(GONE_JOB);
   const delLocal = await fetch(`${BASE}/api/remote/records/${GONE_JOB}`, {
     method: "DELETE",
     headers: SH,
@@ -280,6 +286,7 @@ try {
     },
   };
   writeStateRuns({ ...stateRuns(), [liveJob.id]: aliveRec });
+  suiteKeys.push(liveJob.id);
   const delAlive = await fetch(`${BASE}/api/remote/records/${liveJob.id}`, {
     method: "DELETE",
     headers: SH,
@@ -454,11 +461,23 @@ try {
       await fetch(`${BASE}/api/remote/connections/${cid}`, { method: "DELETE", headers: SH });
     } catch { /* best effort */ }
   }
-  // the suite manufactures its own scenario; it digs its own grave shut
+  // the suite manufactures its own scenario; it digs its own grave shut —
+  // t903, the reach batch four: the grave is dug KEY-WISE now. The old
+  // byte-whole restore wrote the pre-suite snapshot back over the whole
+  // ledger — every record the engine landed during the suite's run would
+  // have been buried. The surgical un-inject returns exactly the suite's
+  // own keys (suiteKeys) to their pre-suite truth — the baseline value
+  // where one existed, a delete where none did — and keeps the world's own.
   if (snap0) {
     try {
-      writeFileSync(STATE_FILE, snap0);
-      console.log("  (cleanup) state file restored to the pre-suite truth");
+      const baseline = JSON.parse(snap0);
+      editEngineState((st) => {
+        for (const id of suiteKeys) {
+          if (id in baseline) st[id] = baseline[id];
+          else delete st[id];
+        }
+      });
+      console.log(`  (cleanup) the suite's own ${suiteKeys.length} record(s) returned to the pre-suite truth (key-wise)`);
     } catch { /* best effort */ }
   }
   try { rmSync("/home/z/my-project/data/relion/t294-refusal", { recursive: true, force: true }); } catch { /* gone */ }

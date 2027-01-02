@@ -44,6 +44,13 @@
 
 import { spawnSync } from "node:child_process";
 import { readFileSync, writeFileSync } from "node:fs";
+// t903 — the reach batch three: the primitive rides THIS file's own world
+// root (the t332 re-bind fossil). CF_ROOT must be set before the lib's
+// import-time ROOT evaluation, so the lib joins dynamically — the seats'
+// writes stay in the world the file speaks instead of drifting into the
+// live /home/z/my-project ledger.
+process.env.CF_ROOT ||= "/home/z/cryoflow";
+const { editEngineState } = await import("./t348-lib.mjs");
 import net from "node:net";
 import path from "node:path";
 
@@ -174,18 +181,20 @@ const readState = () => {
     return {};
   }
 };
-const writeState = (state) => writeFileSync(STATE_FILE, JSON.stringify(state, null, 2));
-const surgicalRecordIds = [];
+// t903 — the reach batch three: the surgical pair's name is now the
+// primitive's own law — put/drop are one-key intents re-applied on a fresh
+// read at write time (atomic rename); every other record the engine lands
+// mid-phase survives where the whole-file rewrite buried it.
 const putRecord = (id, rec) => {
-  const state = readState();
-  state[id] = rec;
-  writeState(state);
+  editEngineState((st) => {
+    st[id] = rec;
+  });
   surgicalRecordIds.push(id);
 };
 const dropRecord = (id) => {
-  const state = readState();
-  delete state[id];
-  writeState(state);
+  editEngineState((st) => {
+    delete st[id];
+  });
 };
 
 try {

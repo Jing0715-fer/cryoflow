@@ -27,6 +27,7 @@
 // Run: node scripts/t162-e2e.mjs   (server on :3000, world with ≥1 card)
 import { execSync } from "node:child_process";
 import * as fs from "node:fs";
+import { editEngineState } from "./t348-lib.mjs"; // t903 — the reach batch three: seed and pop speak the merge-write primitive (one-key intents, atomic rename), never the whole-file rewrite
 import { installOriginDoor } from "./lib/qa-origin.mjs";
 installOriginDoor();
 
@@ -102,26 +103,27 @@ async function ensureRunRecord(acc, type) {
   const workdir = `/home/z/my-project/data/relion/${projectId}/${type}_${acc.id.slice(-8)}`;
   fs.mkdirSync(workdir, { recursive: true });
   for (const f of ["run.out", "run.err"]) fs.writeFileSync(`${workdir}/${f}`, "");
-  const statePath = "/home/z/my-project/data/engine-state.json";
-  const state = JSON.parse(fs.readFileSync(statePath, "utf8"));
-  state[acc.id] = {
-    jobId: acc.id, projectId, type, pid: null,
-    cmd: "qa-fixture (t162-e2e.mjs)", workdir,
-    logFile: `${workdir}/run.out`, errFile: `${workdir}/run.err`,
-    startedAt: new Date().toISOString(), outputs: {}, done: true, exitCode: 0,
-  };
-  fs.writeFileSync(statePath, JSON.stringify(state, null, 2));
+  // t903 — the reach batch three: one-key intent through the primitive.
+  editEngineState((st) => {
+    st[acc.id] = {
+      jobId: acc.id, projectId, type, pid: null,
+      cmd: "qa-fixture (t162-e2e.mjs)", workdir,
+      logFile: `${workdir}/run.out`, errFile: `${workdir}/run.err`,
+      startedAt: new Date().toISOString(), outputs: {}, done: true, exitCode: 0,
+    };
+  });
   return acc;
 }
 
-/** the probe's own cleanup radius: pop the run records it registered */
+/** the probe's own cleanup radius: pop the run records it registered
+ *  (t903 — the pops are per-key delete intents through the primitive; the
+ *  old whole-map rewrite would have buried anything the engine landed
+ *  while the probe ran) */
 const popSeedEntries = (ids) => {
-  const statePath = "/home/z/my-project/data/engine-state.json";
   try {
-    const state = JSON.parse(fs.readFileSync(statePath, "utf8"));
-    let touched = false;
-    for (const id of ids) if (state[id]) { delete state[id]; touched = true; }
-    if (touched) fs.writeFileSync(statePath, JSON.stringify(state, null, 2));
+    editEngineState((st) => {
+      for (const id of ids) delete st[id];
+    });
   } catch { /* the entries live on — harmless */ }
 };
 

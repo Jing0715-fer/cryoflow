@@ -1,14 +1,16 @@
 import { NextRequest, NextResponse } from "next/server";
-import { existsSync, readFileSync } from "node:fs";
+import { existsSync } from "node:fs";
 import path from "node:path";
 import { isLocalRequest } from "@/lib/http-guard";
 import { findEffectiveJob } from "@/lib/link";
 import { getRun } from "@/lib/relion/engine";
+import { cachedFileCompute } from "@/lib/relion/statcache";
 import {
   parseCurrentResolution,
   resolutionArcOf,
   type ResolutionPoint,
 } from "@/lib/resolution-arc";
+import { serverErrorReply } from "@/lib/server-error";
 import { resolutionArcFromWorkdir } from "@/lib/convergence-rows";
 
 export const dynamic = "force-dynamic";
@@ -31,6 +33,20 @@ type RouteContext = { params: Promise<{ id: string }> };
  * run's mirror. No record, no mirror → an honest empty arc.
  */
 export async function GET(request: NextRequest, context: RouteContext) {
+  // Hardening (t251 sibling): workdir-derived data — same drive-by door
+  // as the fsc route (see http-guard for the threat model). The bytes
+  // come from the job workdir — the door rides along. t879 — the guard
+  // moved FIRST: the route used to probe findEffectiveJob before the
+  // door, so a drive-by got a 404 for a missing job and a 403 for a
+  // live one — an existence oracle that the house grammar (guard → 404
+  // → work, every sibling route) never speaks. The door now answers
+  // 403 to every cross-site face before the db is asked anything.
+  if (!isLocalRequest(request)) {
+    return NextResponse.json(
+      { error: "Cross-site access to job data is not allowed" },
+      { status: 403 }
+    );
+  }
   try {
     const { id } = await context.params;
     const job = await findEffectiveJob(id);
@@ -42,16 +58,6 @@ export async function GET(request: NextRequest, context: RouteContext) {
       rounds: [] as ResolutionPoint[],
       reported: null as number | null,
     };
-
-    // Hardening (t251 sibling): workdir-derived data — same drive-by door
-    // as the fsc route (see http-guard for the threat model). The bytes
-    // come from the job workdir — the door rides along.
-    if (!isLocalRequest(request)) {
-      return NextResponse.json(
-        { error: "Cross-site access to job data is not allowed" },
-        { status: 403 }
-      );
-    }
 
     const run = getRun(job.id);
     if (!run?.workdir || !existsSync(run.workdir)) {
@@ -68,7 +74,17 @@ export async function GET(request: NextRequest, context: RouteContext) {
     const finalModel = path.join(workdir, "run_model.star");
     if (existsSync(finalModel)) {
       try {
-        reported = parseCurrentResolution(readFileSync(finalModel, "utf8"));
+        // t903 — the #7 remainder: the reported estimate rides the
+        // statcache (its own computeId — a different parser than
+        // chart-data's fsc:final-model-reported on the same file; the
+        // (file, computeId) key is the contract that keeps the shapes
+        // apart). The arc chart polls; a re-poll between RELION's writes
+        // is a single statSync, not a re-read + re-parse.
+        reported = cachedFileCompute(
+          finalModel,
+          "resolution-arc:final-model-reported",
+          (text) => parseCurrentResolution(text),
+        );
       } catch {
         reported = null;
       }
@@ -80,7 +96,6 @@ export async function GET(request: NextRequest, context: RouteContext) {
       reported,
     });
   } catch (error) {
-    console.error("GET /api/jobs/[id]/resolution-arc failed:", error);
-    return NextResponse.json({ error: "Internal server error" }, { status: 500 });
+    return serverErrorReply("GET /api/jobs/[id]/resolution-arc", error);
   }
 }

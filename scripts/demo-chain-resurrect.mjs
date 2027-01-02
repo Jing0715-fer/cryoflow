@@ -37,10 +37,9 @@
 import { existsSync, readFileSync, writeFileSync, mkdirSync, statSync } from "fs";
 import http from "node:http";
 
-// t875: 127.0.0.1, never localhost — localhost resolves ::1 first on this
-// box while the standalone server listens on 127.0.0.1 only; the wrong
-// family's SYN dies and every api() call ECONNREFUSEDs (the t897 lesson,
-// re-learned after the box ate its uncommitted incarnation).
+// t896 (re-applied t898): localhost resolves ::1 in node:http while the
+// standalone listens 127.0.0.1 only — the fleet's "Chrome localhost 死路"
+// disease in a third costume. The pin is 127.0.0.1, always.
 const BASE = "http://127.0.0.1:3000";
 const EMPIAR_DIR = "/home/z/empiar-10017/micrographs";
 const N_MIC = 24;
@@ -171,6 +170,18 @@ for (let i = 1; i <= N_MIC; i++) {
   else writeMicrograph(f, i + 17);
 }
 must(existing === N_MIC ? true : true, `bundle ready at ${EMPIAR_DIR} (${N_MIC - existing} synthesized, ${existing} already on disk)`);
+
+/* ------------------------------------------------------------------ */
+/* 2. the mock cluster connection                                       */
+/* ------------------------------------------------------------------ */
+
+/* t1172 — --bundle-only: synthesize step 1 and stop. The film rides
+ * (t887) and the census's own seats need the BUNDLE, never the healer's
+ * full chain walk — a flag the ride can afford without a server up. */
+if (process.argv.includes("--bundle-only")) {
+  console.log(`bundle-only: ${fail} FAIL`);
+  process.exit(fail === 0 ? 0 : 1);
+}
 
 /* ------------------------------------------------------------------ */
 /* 2. the mock cluster connection                                       */

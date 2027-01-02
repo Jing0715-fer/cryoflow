@@ -9,6 +9,7 @@
 import { chromium } from "playwright";
 import { execSync } from "node:child_process";
 import { readFileSync, writeFileSync } from "node:fs";
+import { editEngineState } from "./t348-lib.mjs"; // t903 — the reach batch three: inject and un-inject speak the merge-write primitive (two-key intent, atomic rename), never the whole-file rewrite
 
 const BASE = "http://localhost:3000";
 const STATE_FILE = "/home/z/my-project/data/engine-state.json";
@@ -45,12 +46,13 @@ const record = (jobId) => ({
   remote: { connectionId: connId, module: "relion/5.0.1", mode: "direct", stagedMs: 900, syncMs: 2100, syncedFiles: 2, syncedBytes: 2048 },
 });
 
-// inject live + dead
-const snap = readFileSync(STATE_FILE, "utf8");
-const obj = JSON.parse(snap);
-obj[realJobId] = record(realJobId);
-obj[deadId] = record(deadId);
-writeFileSync(STATE_FILE, JSON.stringify(obj, null, 2));
+// inject live + dead — t903, the reach batch three: a TWO-KEY intent
+// through the primitive; the engine's records outside these two keys
+// survive any mid-probe land where the whole-file rewrite buried them.
+editEngineState((st) => {
+  st[realJobId] = record(realJobId);
+  st[deadId] = record(deadId);
+});
 
 // wait for the server DTO to see both
 let apiResume = null;
@@ -85,8 +87,14 @@ for (let i = 0; i < Math.min(en, 6); i++) {
   console.log(`  entry=${id} gone=${gone}`);
 }
 
-// restore
-writeFileSync(STATE_FILE, snap);
+// restore — t903, the reach batch three: the byte-whole snapshot write is
+// the clobber disease's purest form (a record the engine lands during the
+// probe would be buried by the pre-probe bytes); the SURGICAL un-inject
+// deletes exactly the two injected keys and keeps the world's own.
+editEngineState((st) => {
+  delete st[realJobId];
+  delete st[deadId];
+});
 await fetch(`${BASE}/api/remote/connections/${connId}`, { method: "DELETE", headers: SH }).catch(() => {});
 await browser.close();
 console.log("\n(cleaned: state restored, connection deleted)");

@@ -94,6 +94,7 @@
 
 import { spawnSync } from "node:child_process";
 import { existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { editEngineState } from "./t348-lib.mjs"; // t903 — the reach batch three: scenario surgery speaks the merge-write primitive, never the whole-file rewrite
 import net from "node:net";
 import os from "node:os";
 import path from "node:path";
@@ -583,14 +584,15 @@ console.log("CFSC" + JSON.stringify({ edges: (parsed.edges ?? []).map((e) => e.i
   must(!!exRec?.remote, "the extract record is in the ledger");
   const localStar = path.join(String(exRec?.workdir ?? ""), "particles.star");
   rmSync(localStar, { force: true });
-  {
-    const st = JSON.parse(readFileSync(stateFile(), "utf8"));
+  // t903 — the reach batch three: the intent-diff lands only extractJob's
+  // record on a fresh read at write time (atomic rename) — the engine's
+  // mid-surgery records survive where the whole-file rewrite buried them.
+  editEngineState((st) => {
     const rec = st[extractJob.id];
     rec.outputs = {};
     delete rec.remote.remoteOutputs;
     delete rec.remote.outputProbeAt;
-    writeFileSync(stateFile(), JSON.stringify(st, null, 2));
-  }
+  });
   must(!existsSync(localStar), "surgery: the local star is gone (the pre-t324 stay-behind shape)");
   must(
     readRecord(extractJob.id)?.remote?.remoteOutputs == null,

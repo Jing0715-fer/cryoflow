@@ -17,6 +17,8 @@
  */
 export const COMMAND_TEMPLATES: Record<string, string> = {
   import: "engine-native: write micrographs.star (RELION 5 optics format)",
+  cs2star: "engine-native: cryosparc cs → star (selective links)",
+  mapimport: "engine-native: import map reference",
   motioncorr: "relion_run_motioncorr --i <micrographs.star> --o <outdir>/ --use_motioncor2 --motioncor2_exe <mc2> --bin_factor <bf> --bfactor <bfac> --dose_per_frame <dose> --patch_x <px> --patch_y <py> --j <n>",
   ctffind: "relion_run_ctffind --i <micrographs.star> --o <outdir>/ --Box <box> --ResMin <rmin> --ResMax <rmax> --dFMin <dmin> --dFMax <dmax> --FStep 500 --dAst 0 --is_ctffind4 --fast_search [--ctffind_exe <ctffind>]",
   manualpick: "engine-native: import Henderson .coord picks → manualpick.star (_rlnCoordinateX/Y + _rlnMicrographName)",
@@ -62,9 +64,19 @@ export const COMMAND_TEMPLATES: Record<string, string> = {
  * and the inspector's preview both need the same split: native types
  * answer with the template's "engine-native: …" description verbatim,
  * CLI types upgrade to the real argv when inputs resolve.
+ *
+ * t900 — the set re-keyed to the engine's NINE native branches: cs2star
+ * (t336, engine-native on BOTH lanes) and mapimport (t360, the MRC-header
+ * read) had live branches in runRealJob but never joined this roster —
+ * the drift the t898 walk found by its fruit: the idle mapimport's local
+ * Run door was disabled by relionBlocked while the engine's own header
+ * declares mapimport "no RELION binary needed". The instruments drift
+ * apart; the seat rides the set, the engine is the truth.
  */
 export const ENGINE_NATIVE_TYPES: ReadonlySet<string> = new Set([
   "import",
+  "cs2star",
+  "mapimport",
   "manualpick",
   "select",
   "excludemg",

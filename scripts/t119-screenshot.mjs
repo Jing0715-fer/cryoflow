@@ -1,6 +1,7 @@
 // t119 visual check — self-seeds a failed job, screenshots the diagnosis
 // strip (screen), removes everything after.
 import { readFileSync, writeFileSync, existsSync, mkdirSync, rmSync } from "node:fs";
+import { editEngineState } from "./t348-lib.mjs"; // t903 — the reach batch three: the fixture seed speaks the merge-write primitive (one-key intent, atomic rename), never the whole-file rewrite
 import { execSync } from "node:child_process";
 import { chromium } from "playwright";
 import { installOriginDoor } from "./lib/qa-origin.mjs";
@@ -39,12 +40,13 @@ try {
     "Falling back to local stack ...",
   ].join("\n") + "\n");
   writeFileSync(`${wd}/run.err`, "Killed\ntouch: cannot touch 'run.out': No space left on device\ncat: results/star: Permission denied\n");
-  const sp = "/home/z/my-project/data/engine-state.json";
-  const state = existsSync(sp) ? JSON.parse(readFileSync(sp, "utf8")) : {};
-  state[id] = { jobId: id, projectId: proj, type: "refine3d", pid: null, cmd: "t119 shot",
-    workdir: wd, logFile: `${wd}/run.out`, errFile: `${wd}/run.err`,
-    startedAt: new Date().toISOString(), outputs: {}, done: true, exitCode: 1 };
-  writeFileSync(sp, JSON.stringify(state, null, 2));
+  // t903 — the reach batch three: the forge is a ONE-KEY intent (this seat's
+  // own record); the primitive re-applies it on a fresh read at write time.
+  editEngineState((st) => {
+    st[id] = { jobId: id, projectId: proj, type: "refine3d", pid: null, cmd: "t119 shot",
+      workdir: wd, logFile: `${wd}/run.out`, errFile: `${wd}/run.err`,
+      startedAt: new Date().toISOString(), outputs: {}, done: true, exitCode: 1 };
+  });
   flip(id, "failed", 47);
   await p.reload({ waitUntil: "domcontentloaded" });
   await sleep(4500);

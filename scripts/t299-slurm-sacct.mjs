@@ -44,6 +44,7 @@ import path from "node:path";
 import net from "node:net";
 import { chromium } from "playwright";
 import { installOriginDoor } from "./lib/qa-origin.mjs";
+import { editEngineState } from "./t348-lib.mjs";
 installOriginDoor();
 
 const BASE = "http://localhost:3000";
@@ -113,9 +114,12 @@ const stateRuns = () => {
   }
 };
 const writeStateRuns = (runs) => {
-  const raw = JSON.parse(readFileSync(STATE_FILE, "utf8"));
-  const next = raw.runs ? { ...raw, runs } : runs;
-  writeFileSync(STATE_FILE, JSON.stringify(next, null, 2));
+  // t902 reach migration: the whole-file write became the merge-write
+  // cure's own set intent — the fresh-read re-apply preserves any record
+  // another writer lands mid-span (the t899 primitive at the seat).
+  editEngineState((st) => {
+    for (const [k, v] of Object.entries(runs)) st[k] = v;
+  });
 };
 
 try { execSync("pkill -f agent-browser"); } catch { /* none */ }
